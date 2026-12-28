@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout Mahina
+        uses: actions/checkout@v4
+        with:
+          repository: adjamilton-junior/mahina
+          path: mahina
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+      - name: Configure
+        run: >
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          -DMAHINA_DIR=${{ github.workspace }}/mahina
+      - name: Build
+        run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+      - name: Configure (clang + ASan/UBSan)
+        run: >
+          cmake -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          -DIRCADE_ASAN=ON -DIRCADE_BUILD_APP=OFF
+      - name: Build
+        run: cmake --build build-asan
+      - name: Test
+        run: ctest --test-dir build-asan --output-on-failure
+
+  fuzz-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+      - name: Configure
+        run: >
+          cmake -B build-fuzz -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          -DIRCADE_FUZZ=ON -DIRCADE_ASAN=ON
+          -DIRCADE_BUILD_APP=OFF -DIRCADE_BUILD_TESTS=OFF
+      - name: Build
+        run: cmake --build build-fuzz --target fuzz_message
+      - name: Fuzz 5 minutes
+        run: ./build-fuzz/fuzz/fuzz_message -max_len=9000 -max_total_time=300
+
+  # Dependency vulnerability scan (security.md §8). Scans lockfiles/SBOMs and the
+  # pinned Mahina git dependency against the OSV database. C++/CMake coverage is
+  # partial (no universal lockfile), so this complements — not replaces — keeping
+  # Qt and the TLS backend patched; see docs/security-audit.md.
+  dependency-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: OSV scan
+        uses: google/osv-scanner-action/osv-scanner-action@v1
+        with:
+          scan-args: |-
+            --recursive
+            --skip-git
+            ./
+        continue-on-error: true

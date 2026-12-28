@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Background squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#151A28"/>
+
+  <!-- Horizontal bars of '#' in electric blue -->
+  <rect x="13" y="23" width="34" height="6" rx="2.2" fill="#5B8DF6"/>
+  <rect x="11" y="37" width="34" height="6" rx="2.2" fill="#5B8DF6"/>
+
+  <!-- Vertical bars of '#' in crisp white (slightly tilted arcade energy via offset) -->
+  <rect x="21" y="15" width="6" height="36" rx="2.2" fill="#FFFFFF"/>
+  <rect x="35" y="15" width="6" height="36" rx="2.2" fill="#FFFFFF"/>
+
+  <!-- Subtle intersection highlights -->
+  <rect x="21" y="23" width="6" height="6" rx="1" fill="#DCE8FF"/>
+  <rect x="35" y="37" width="6" height="6" rx="1" fill="#DCE8FF"/>
+
+  <!-- Arcade pixel sparks breaking out at top-right -->
+  <rect x="44" y="13" width="6.5" height="6.5" rx="1.6" fill="#F5A623"/>
+  <rect x="51.5" y="9" width="4.5" height="4.5" rx="1.2" fill="#5B8DF6"/>
+  <rect x="51.5" y="16" width="4.5" height="4.5" rx="1.2" fill="#F5A623" opacity="0.55"/>
+</svg>

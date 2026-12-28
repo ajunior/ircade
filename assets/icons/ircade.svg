@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Background squircle -->
+  <rect width="64" height="64" rx="16" fill="#162038"/>
+
+  <!-- Flat speech bubble with bottom-left tail -->
+  <path d="M17.5 14 H46.5 A7.5 7.5 0 0 1 54 21.5 V39.5 A7.5 7.5 0 0 1 46.5 47 H25.5 L14 55 A1.2 1.2 0 0 1 12.2 53.7 L14.2 46.2 A7.5 7.5 0 0 1 10 39.5 V21.5 A7.5 7.5 0 0 1 17.5 14 Z" fill="#FFFFFF"/>
+
+  <!-- Bold geometric '#' channel mark -->
+  <g stroke="#3B76F6" stroke-width="4.4" stroke-linecap="round">
+    <line x1="28.2" y1="21" x2="25.5" y2="40"/>
+    <line x1="38.8" y1="21" x2="36.1" y2="40"/>
+    <line x1="20" y1="26.5" x2="44" y2="26.5"/>
+    <line x1="19" y1="34.5" x2="43" y2="34.5"/>
+  </g>
+
+  <!-- Live/online indicator dot perched on bubble corner -->
+  <circle cx="51" cy="16" r="7.8" fill="#162038"/>
+  <circle cx="51" cy="16" r="5" fill="#46C97E"/>
+</svg>

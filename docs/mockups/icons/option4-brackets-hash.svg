@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Deep charcoal-navy squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#171E2E"/>
+
+  <!-- Subtle inner flat frame -->
+  <rect x="6" y="6" width="52" height="52" rx="11.5" fill="none" stroke="#28344D" stroke-width="1.5"/>
+
+  <!-- Left angle bracket '<' in electric blue -->
+  <path d="M18 22 L9.5 32 L18 42" fill="none" stroke="#5B8DF6" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right angle bracket '>' in warm amber -->
+  <path d="M46 22 L54.5 32 L46 42" fill="none" stroke="#F28E2B" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Crisp white '#' channel symbol centered -->
+  <g stroke="#FFFFFF" stroke-width="4" stroke-linecap="round">
+    <line x1="29.4" y1="20.5" x2="26.8" y2="43.5"/>
+    <line x1="37.6" y1="20.5" x2="35" y2="43.5"/>
+    <line x1="22" y1="27.5" x2="42.2" y2="27.5"/>
+    <line x1="21" y1="36.5" x2="41.2" y2="36.5"/>
+  </g>
+</svg>
