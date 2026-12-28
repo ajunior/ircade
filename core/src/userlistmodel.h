@@ -22,6 +22,8 @@ struct ChannelUser
 class UserListModel : public QAbstractListModel
 {
     Q_OBJECT
+    Q_PROPERTY(int count READ count NOTIFY countChanged)
+    Q_PROPERTY(QString modeSummary READ modeSummary NOTIFY countChanged)
 
 public:
     enum Roles {
@@ -29,6 +31,7 @@ public:
         PrefixRole, // highest status char, e.g. "@"
         ModesRole,
         AwayRole,
+        GroupRole, // display section: "Operators", "Voiced", "Users", ...
     };
 
     explicit UserListModel(QObject *parent = nullptr);
@@ -49,16 +52,22 @@ public:
     QString highestPrefix(const QString &nick) const;
     QStringList nicks() const;
     int count() const { return int(m_users.size()); }
+    QString modeSummary() const;
+    Q_INVOKABLE int groupCount(const QString &group) const;
 
     int rowCount(const QModelIndex &parent = {}) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
+
+signals:
+    void countChanged();
 
 private:
     int indexOf(const QString &nick) const;
     int insertionIndex(const ChannelUser &user) const;
     int rank(const ChannelUser &user) const;
     QString highestPrefixOf(const ChannelUser &user) const;
+    static QString groupLabelForPrefix(const QString &prefix);
     void reinsert(int row); // after a change that affects sort order
 
     const Isupport *m_isupport = nullptr;

@@ -2,12 +2,15 @@ import QtQuick
 import QtQuick.Layouts
 import Mahina
 
-// Flat 54px conversation header: buffer name, editable channel topic, and
-// quick right-aligned channel actions (URLs count + collapsible nick list).
+// Flat 54px conversation header:
+//   Row 1: buffer icon + name + channel modes pill (+ntC) + TLS/PLAIN badge
+//   Row 2: editable channel topic (double-click) or network summary
+//   Right: URL counter pill (Ctrl+U) + collapsible member list toggle
 Rectangle {
     id: root
 
     property var buffer: null
+    property var network: null
     property bool isChannel: false
     property int urlCount: 0
     property bool nickListVisible: true
@@ -15,6 +18,15 @@ Rectangle {
     signal topicSubmitted(string newTopic)
     signal openUrls()
     signal toggleNickList()
+
+    readonly property int bufferType: buffer ? buffer.bufferType : -1
+    readonly property string displayName: {
+        if (!buffer) return "ircade"
+        if (bufferType === 1 && buffer.name.startsWith("#"))
+            return buffer.name.substring(1)
+        return buffer.name
+    }
+    readonly property string channelModes: (buffer && isChannel && buffer.modes) ? buffer.modes : ""
 
     implicitHeight: 54
     color: Theme.panel
@@ -28,21 +40,90 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 1
+            spacing: 2
 
             Item { Layout.fillHeight: true }
 
-            Text {
+            // ── Primary title row: icon + name + modes pill + TLS pill ───────
+            RowLayout {
                 Layout.fillWidth: true
-                text: root.buffer ? root.buffer.name : "ircade"
-                elide: Text.ElideRight
-                color: Theme.textPrimary
-                font { family: Theme.fontFamily; pixelSize: Theme.textBase; weight: Font.DemiBold }
+                spacing: 8
+
+                Icon {
+                    visible: root.buffer !== null
+                    name: root.bufferType === 0 ? Icons.hardDrives
+                        : root.bufferType === 1 ? Icons.hash : Icons.at
+                    size: 16
+                    color: root.bufferType === 1 ? Theme.primary : Theme.textSecondary
+                }
+
+                Text {
+                    text: root.displayName
+                    elide: Text.ElideRight
+                    color: Theme.textPrimary
+                    font { family: Theme.fontFamily; pixelSize: Theme.textBase; weight: Font.DemiBold }
+                }
+
+                // Channel mode pill (+ntC)
+                Rectangle {
+                    visible: root.channelModes !== ""
+                    implicitWidth: modeLbl.implicitWidth + 12
+                    implicitHeight: 19
+                    radius: 4
+                    color: Theme.surface
+                    border.color: Theme.border
+                    border.width: 1
+
+                    Text {
+                        id: modeLbl
+                        anchors.centerIn: parent
+                        text: root.channelModes
+                        color: Theme.textSecondary
+                        font { family: Theme.fontFamilyMono; pixelSize: 10; weight: Font.Medium }
+                    }
+                }
+
+                // Live TLS / Plaintext security pill (security.md §1)
+                Rectangle {
+                    visible: root.network !== null
+                    readonly property bool isTls: root.network !== null && root.network.tls
+                    readonly property string label: {
+                        if (!root.network) return ""
+                        if (!root.network.tls) return "PLAIN"
+                        return root.network.tlsProtocol !== "" ? root.network.tlsProtocol : "TLS"
+                    }
+                    implicitWidth: tlsRow.implicitWidth + 12
+                    implicitHeight: 19
+                    radius: 4
+                    color: isTls
+                        ? (Theme.dark ? "#1B2C22" : "#E8F5E6")
+                        : (Theme.dark ? "#2D1D22" : "#FDECEC")
+
+                    RowLayout {
+                        id: tlsRow
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        Icon {
+                            name: parent.parent.isTls ? Icons.lock : Icons.lockOpen
+                            size: 10
+                            color: parent.parent.isTls ? Theme.success : Theme.error
+                        }
+                        Text {
+                            text: parent.parent.label
+                            color: parent.parent.isTls ? Theme.success : Theme.error
+                            font { family: Theme.fontFamilyMono; pixelSize: 10; weight: Font.DemiBold }
+                        }
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
             }
 
+            // ── Secondary row: inline editable topic ─────────────────────────
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 18
+                Layout.preferredHeight: 17
                 visible: root.isChannel
 
                 property bool editing: false
@@ -89,7 +170,7 @@ Rectangle {
             Item { Layout.fillHeight: true }
         }
 
-        // Right-side flat utility buttons
+        // ── Right flat utility buttons ───────────────────────────────────────
         RowLayout {
             spacing: Theme.sp2
 

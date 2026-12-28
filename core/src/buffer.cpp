@@ -3,6 +3,8 @@
 #include "textutil.h"
 #include "userlistmodel.h"
 
+#include <algorithm>
+
 namespace ircade {
 
 Buffer::Buffer(Type type, const QString &name, QObject *parent)
@@ -27,6 +29,35 @@ void Buffer::setTopic(const QString &topic)
         return;
     m_topic = clean;
     emit topicChanged();
+}
+
+void Buffer::setModes(const QString &modes)
+{
+    QString clean;
+    for (QChar ch : modes) {
+        if (ch.isLetter() && !clean.contains(ch))
+            clean += ch;
+    }
+    std::sort(clean.begin(), clean.end());
+    const QString formatted = clean.isEmpty() ? QString() : (QLatin1Char('+') + clean);
+    if (m_modes == formatted)
+        return;
+    m_modes = formatted;
+    emit modesChanged();
+}
+
+void Buffer::applyMode(QChar mode, bool set)
+{
+    if (!mode.isLetter())
+        return;
+    QString letters = m_modes.startsWith(u'+') ? m_modes.mid(1) : m_modes;
+    if (set) {
+        if (!letters.contains(mode))
+            letters += mode;
+    } else {
+        letters.remove(mode);
+    }
+    setModes(letters);
 }
 
 void Buffer::appendLine(const QString &kind, const QString &nick, const QString &text,

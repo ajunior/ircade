@@ -55,6 +55,46 @@ int UserListModel::insertionIndex(const ChannelUser &user) const
     return lo;
 }
 
+QString UserListModel::groupLabelForPrefix(const QString &prefix)
+{
+    if (prefix == QLatin1String("~")) return QStringLiteral("Owners");
+    if (prefix == QLatin1String("&")) return QStringLiteral("Admins");
+    if (prefix == QLatin1String("@")) return QStringLiteral("Operators");
+    if (prefix == QLatin1String("%")) return QStringLiteral("Half-ops");
+    if (prefix == QLatin1String("+")) return QStringLiteral("Voiced");
+    return QStringLiteral("Users");
+}
+
+QString UserListModel::modeSummary() const
+{
+    int ops = 0;
+    int voiced = 0;
+    for (const ChannelUser &u : m_users) {
+        const QString p = highestPrefixOf(u);
+        if (p == QLatin1String("~") || p == QLatin1String("&") || p == QLatin1String("@")
+            || p == QLatin1String("%"))
+            ++ops;
+        else if (p == QLatin1String("+"))
+            ++voiced;
+    }
+    QStringList parts;
+    if (ops > 0)
+        parts += QStringLiteral("@%1 ops").arg(ops);
+    if (voiced > 0)
+        parts += QStringLiteral("+%1 voiced").arg(voiced);
+    return parts.join(QStringLiteral("  "));
+}
+
+int UserListModel::groupCount(const QString &group) const
+{
+    int n = 0;
+    for (const ChannelUser &u : m_users) {
+        if (groupLabelForPrefix(highestPrefixOf(u)) == group)
+            ++n;
+    }
+    return n;
+}
+
 void UserListModel::setUsers(const QList<ChannelUser> &users)
 {
     beginResetModel();
@@ -65,6 +105,7 @@ void UserListModel::setUsers(const QList<ChannelUser> &users)
         return ra != rb ? ra < rb : is.fold(a.nick) < is.fold(b.nick);
     });
     endResetModel();
+    emit countChanged();
 }
 
 void UserListModel::addUser(const ChannelUser &user)
@@ -75,6 +116,7 @@ void UserListModel::addUser(const ChannelUser &user)
     beginInsertRows({}, row, row);
     m_users.insert(row, user);
     endInsertRows();
+    emit countChanged();
 }
 
 void UserListModel::removeUser(const QString &nick)
@@ -85,6 +127,7 @@ void UserListModel::removeUser(const QString &nick)
     beginRemoveRows({}, row, row);
     m_users.removeAt(row);
     endRemoveRows();
+    emit countChanged();
 }
 
 void UserListModel::reinsert(int row)
@@ -121,6 +164,7 @@ void UserListModel::applyStatusMode(QChar mode, bool set, const QString &nick)
     else
         return;
     reinsert(row);
+    emit countChanged();
 }
 
 void UserListModel::setAway(const QString &nick, bool away)
@@ -146,6 +190,7 @@ void UserListModel::clear()
     beginResetModel();
     m_users.clear();
     endResetModel();
+    emit countChanged();
 }
 
 ChannelUser UserListModel::userInfo(const QString &nick) const
@@ -184,6 +229,7 @@ QVariant UserListModel::data(const QModelIndex &index, int role) const
     case PrefixRole: return highestPrefixOf(u);
     case ModesRole: return u.modes;
     case AwayRole: return u.away;
+    case GroupRole: return groupLabelForPrefix(highestPrefixOf(u));
     default: return {};
     }
 }
@@ -191,7 +237,8 @@ QVariant UserListModel::data(const QModelIndex &index, int role) const
 QHash<int, QByteArray> UserListModel::roleNames() const
 {
     return {
-        {NickRole, "nick"}, {PrefixRole, "prefix"}, {ModesRole, "modes"}, {AwayRole, "away"},
+        {NickRole, "nick"},     {PrefixRole, "prefix"}, {ModesRole, "modes"},
+        {AwayRole, "away"},     {GroupRole, "group"},
     };
 }
 

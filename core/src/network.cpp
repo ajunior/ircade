@@ -565,9 +565,13 @@ void Network::handleMode(const IrcMessage &msg)
         return;
 
     const QList<ModeChange> changes = parseModeChanges(m_isupport, msg.params.mid(1));
+    const QString listModes = m_isupport.chanModes().listModes;
     for (const ModeChange &change : changes) {
-        if (change.isPrefix && buffer->users())
+        if (change.isPrefix && buffer->users()) {
             buffer->users()->applyStatusMode(change.mode, change.set, change.arg);
+        } else if (!change.isPrefix && !listModes.contains(change.mode)) {
+            buffer->applyMode(change.mode, change.set);
+        }
     }
     buffer->appendLine(KindMode, msg.nick(),
                        QStringLiteral("sets mode %1").arg(
@@ -681,6 +685,17 @@ void Network::handleNumeric(const IrcMessage &msg)
         if (!tokens.isEmpty())
             tokens.removeLast();
         m_isupport.applyTokens(tokens);
+    } else if (cmd == QLatin1String("324")) { // RPL_CHANNELMODEIS
+        if (Buffer *b = bufferFor(msg.param(1), Buffer::Type::Channel, false)) {
+            const QList<ModeChange> changes = parseModeChanges(m_isupport, msg.params.mid(2));
+            const QString listModes = m_isupport.chanModes().listModes;
+            QString letters;
+            for (const ModeChange &c : changes) {
+                if (c.set && !c.isPrefix && !listModes.contains(c.mode))
+                    letters += c.mode;
+            }
+            b->setModes(letters);
+        }
     } else if (cmd == QLatin1String("332")) { // RPL_TOPIC
         if (Buffer *b = bufferFor(msg.param(1), Buffer::Type::Channel, false)) {
             b->setTopic(msg.param(2));

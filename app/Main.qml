@@ -138,6 +138,7 @@ Window {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 54
                 buffer: root.buf
+                network: root.net
                 isChannel: root.isChannel
                 urlCount: app.urls.length
                 nickListVisible: root.nickListVisible
@@ -188,11 +189,12 @@ Window {
         // ── 4. Collapsible nick list ─────────────────────────────────────────
         NickSidebar {
             visible: root.isChannel && root.nickListVisible && root.buf.userModel !== null
-            Layout.preferredWidth: 204
+            Layout.preferredWidth: 208
             Layout.fillHeight: true
             controller: app
             model: root.isChannel ? root.buf.userModel : null
             channelName: root.buf ? root.buf.name : ""
+            selfNick: root.net ? root.net.nick : ""
 
             onNickClicked: (nick) => composer.insertNick(nick)
             onCommandRequested: (cmd) => app.submitInput(cmd)
