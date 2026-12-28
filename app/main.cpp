@@ -5,6 +5,7 @@
 
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 
 int main(int argc, char *argv[])
@@ -13,6 +14,7 @@ int main(int argc, char *argv[])
     // Single-name convention: config lands in ~/.config/ircade, data in
     // ~/.local/share/ircade (an org name would nest a second directory level).
     app.setApplicationName(QStringLiteral("ircade"));
+    app.setWindowIcon(QIcon(QStringLiteral(":/ircade/ircade-128.png")));
 
     // Mahina bundles its UI/mono/icon fonts as Qt resources.
     const char *fonts[] = {
