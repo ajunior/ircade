@@ -12,6 +12,7 @@ namespace ircade {
 class BufferListModel : public QAbstractListModel
 {
     Q_OBJECT
+    Q_PROPERTY(int statusRevision READ statusRevision NOTIFY networkStatusChanged)
 
 public:
     enum Roles {
@@ -27,10 +28,15 @@ public:
     Buffer *bufferAt(int row) const;
     Network *networkAt(int row) const;
     int rowOf(const Buffer *buffer) const;
+    int statusRevision() const { return m_statusRevision; }
+    Q_INVOKABLE QVariantMap networkStatus(const QString &networkName) const;
 
     int rowCount(const QModelIndex &parent = {}) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
+
+signals:
+    void networkStatusChanged();
 
 private:
     struct Row
@@ -46,6 +52,7 @@ private:
 
     Client *m_client;
     QList<Row> m_rows;
+    int m_statusRevision = 0;
 };
 
 } // namespace ircade

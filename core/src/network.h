@@ -25,6 +25,10 @@ class Network : public QObject
     Q_PROPERTY(QString name READ name CONSTANT)
     Q_PROPERTY(QString nick READ nick NOTIFY nickChanged)
     Q_PROPERTY(bool connected READ isConnected NOTIFY connectionStateChanged)
+    Q_PROPERTY(int connectionState READ connectionStateInt NOTIFY connectionStateChanged)
+    Q_PROPERTY(bool tls READ usesTls CONSTANT)
+    Q_PROPERTY(QString tlsProtocol READ tlsProtocol NOTIFY connectionStateChanged)
+    Q_PROPERTY(bool saslAuthenticated READ isSaslAuthenticated NOTIFY connectionStateChanged)
 
 public:
     struct Config
@@ -43,6 +47,10 @@ public:
     QString nick() const { return m_nick; }
     bool isConnected() const { return m_connState == IrcConnection::State::Ready; }
     IrcConnection::State connectionState() const { return m_connState; }
+    int connectionStateInt() const { return int(m_connState); }
+    bool usesTls() const { return m_cfg.connection.tls; }
+    QString tlsProtocol() const { return m_tlsProtocol; }
+    bool isSaslAuthenticated() const { return m_saslAuthenticated; }
     const Isupport &isupport() const { return m_isupport; }
 
     Buffer *serverBuffer() const { return m_serverBuffer; }
@@ -148,6 +156,8 @@ private:
 
     Isupport m_isupport;
     QString m_nick;
+    QString m_tlsProtocol;
+    bool m_saslAuthenticated = false;
     QHostAddress m_localAddress;
     QStringList m_caps;
 

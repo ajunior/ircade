@@ -21,6 +21,39 @@ void BufferListModel::watchNetwork(Network *network)
     connect(network, &Network::bufferAdded, this,
             [this, network](Buffer *buffer) { addBuffer(network, buffer); });
     connect(network, &Network::bufferAboutToBeRemoved, this, &BufferListModel::dropBuffer);
+    connect(network, &Network::connectionStateChanged, this, [this] {
+        ++m_statusRevision;
+        emit networkStatusChanged();
+    });
+    ++m_statusRevision;
+    emit networkStatusChanged();
+}
+
+QVariantMap BufferListModel::networkStatus(const QString &networkName) const
+{
+    for (Network *network : m_client->networks()) {
+        if (network->name() == networkName) {
+            const auto st = network->connectionState();
+            return {
+                {QStringLiteral("connected"), st == IrcConnection::State::Ready},
+                {QStringLiteral("connecting"),
+                 st == IrcConnection::State::Connecting
+                     || st == IrcConnection::State::Registering},
+                {QStringLiteral("tls"), network->usesTls()},
+                {QStringLiteral("tlsProtocol"), network->tlsProtocol()},
+                {QStringLiteral("sasl"), network->isSaslAuthenticated()},
+                {QStringLiteral("state"), int(st)},
+            };
+        }
+    }
+    return {
+        {QStringLiteral("connected"), false},
+        {QStringLiteral("connecting"), false},
+        {QStringLiteral("tls"), true},
+        {QStringLiteral("tlsProtocol"), QString()},
+        {QStringLiteral("sasl"), false},
+        {QStringLiteral("state"), 0},
+    };
 }
 
 void BufferListModel::addBuffer(Network *network, Buffer *buffer)

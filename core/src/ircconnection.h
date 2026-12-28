@@ -87,6 +87,8 @@ signals:
     void capsChanged(const QStringList &enabled);
     void nickChanged(const QString &nick);
     void localAddressChanged(const QHostAddress &address);
+    void tlsProtocolChanged(const QString &protocol);
+    void saslAuthenticatedChanged(bool authenticated);
     void errorOccurred(const QString &description);
 
 private slots:

@@ -77,6 +77,8 @@ void IrcConnection::open()
     m_nickAttempt = 0;
     m_nick = m_cfg.nick;
     m_pingSent = false;
+    emit tlsProtocolChanged({});
+    emit saslAuthenticatedChanged(false);
 
     m_socket = new QSslSocket(this);
     if (!m_cfg.proxyHost.isEmpty()) {
@@ -153,6 +155,22 @@ void IrcConnection::onConnected()
     m_lastActivityMs = QDateTime::currentMSecsSinceEpoch();
     m_localAddress = m_socket->localAddress(); // for DCC offers we originate
     emit localAddressChanged(m_localAddress);
+    if (m_cfg.tls) {
+        QString proto = QStringLiteral("TLS");
+        switch (m_socket->sessionProtocol()) {
+        case QSsl::TlsV1_3:
+        case QSsl::TlsV1_3OrLater:
+            proto = QStringLiteral("TLS 1.3");
+            break;
+        case QSsl::TlsV1_2:
+        case QSsl::TlsV1_2OrLater:
+            proto = QStringLiteral("TLS 1.2");
+            break;
+        default:
+            break;
+        }
+        emit tlsProtocolChanged(proto);
+    }
     m_livenessTimer->start();
     beginRegistration();
 }
@@ -250,6 +268,7 @@ void IrcConnection::handleLine(const QByteArray &line)
             tryNextNick();
         } else if (cmd == QLatin1String("903")) {
             m_saslInFlight = false;
+            emit saslAuthenticatedChanged(true);
             finishCapNegotiation();
         } else if (cmd == QLatin1String("902") || cmd == QLatin1String("904")
                    || cmd == QLatin1String("905") || cmd == QLatin1String("906")

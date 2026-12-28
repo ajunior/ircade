@@ -118,8 +118,11 @@ Window {
             Layout.fillHeight: true
             model: app.buffers
             currentIndex: app.currentIndex
+            currentNetwork: root.net
 
             onBufferSelected: (idx) => app.selectBuffer(idx)
+            onBufferClosed: (idx) => app.closeBuffer(idx)
+            onOpenQuickSwitcher: { palette.model = app.paletteItems(); palette.open() }
             onAddNetworkRequested: connectDialog.open()
         }
 

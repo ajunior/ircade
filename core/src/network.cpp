@@ -44,6 +44,8 @@ Network::Network(const Config &config, QObject *parent) : QObject(parent), m_cfg
     connect(m_conn, &IrcConnection::stateChanged, this, [this](IrcConnection::State s) {
         m_connState = s;
         if (s == IrcConnection::State::Disconnected) {
+            m_tlsProtocol.clear();
+            m_saslAuthenticated = false;
             for (Buffer *b : std::as_const(m_bufferOrder))
                 if (b->users())
                     b->users()->clear();
@@ -54,6 +56,18 @@ Network::Network(const Config &config, QObject *parent) : QObject(parent), m_cfg
             for (const QString &channel : std::as_const(m_cfg.autojoin))
                 join(channel);
         }
+        emit connectionStateChanged();
+    });
+    connect(m_conn, &IrcConnection::tlsProtocolChanged, this, [this](const QString &proto) {
+        if (m_tlsProtocol == proto)
+            return;
+        m_tlsProtocol = proto;
+        emit connectionStateChanged();
+    });
+    connect(m_conn, &IrcConnection::saslAuthenticatedChanged, this, [this](bool ok) {
+        if (m_saslAuthenticated == ok)
+            return;
+        m_saslAuthenticated = ok;
         emit connectionStateChanged();
     });
     connect(m_conn, &IrcConnection::nickChanged, this, [this](const QString &nick) {
