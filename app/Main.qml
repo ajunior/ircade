@@ -171,7 +171,7 @@ Window {
             ComposerBar {
                 id: composer
                 Layout.fillWidth: true
-                Layout.preferredHeight: 62
+                Layout.preferredHeight: 66
                 controller: app
                 nick: root.net ? root.net.nick : ""
                 targetName: root.buf ? root.buf.name : ""
