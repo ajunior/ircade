@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=IRCade
+GenericName=IRC Client
+Comment=Fast, secure desktop IRC client with mSL scripting
+Exec=ircade
+Icon=ircade
+Terminal=false
+Categories=Network;IRCClient;Chat;
+Keywords=irc;chat;channel;libera;mirc;msl;

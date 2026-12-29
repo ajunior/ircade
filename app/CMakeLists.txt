@@ -1,5 +1,14 @@
 qt_add_executable(ircade main.cpp)
 
+if(APPLE)
+    set_target_properties(ircade PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/packaging/macos/Info.plist.in"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+    )
+endif()
+
 qt_add_qml_module(ircade
     URI Ircade
     VERSION 1.0
@@ -32,5 +41,27 @@ qt_add_resources(ircade "ircade_icons"
 target_link_libraries(ircade PRIVATE
     Qt6::Quick
     ircade-app
-    Mahina Mahinaplugin Mahinaplugin_init
 )
+
+if(TARGET Mahina::Mahina)
+    target_link_libraries(ircade PRIVATE Mahina::Mahina)
+else()
+    target_link_libraries(ircade PRIVATE Mahina Mahinaplugin Mahinaplugin_init)
+endif()
+
+# ── Install (FreeBSD / Freesbee / Linux / macOS) ─────────────────────────────
+include(GNUInstallDirs)
+
+install(TARGETS ircade
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    BUNDLE  DESTINATION .
+)
+
+if(UNIX AND NOT APPLE)
+    install(FILES "${CMAKE_SOURCE_DIR}/ircade.desktop"
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES "${CMAKE_SOURCE_DIR}/assets/icons/ircade.svg"
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+    install(FILES "${CMAKE_SOURCE_DIR}/assets/icons/ircade-symbolic.svg"
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/symbolic/apps)
+endif()

@@ -11,4 +11,9 @@ qt_add_library(ircade-app STATIC
 )
 
 target_include_directories(ircade-app PUBLIC .)
-target_link_libraries(ircade-app PUBLIC ircade-core ircade-script Qt6::Gui Qt6::DBus)
+target_link_libraries(ircade-app PUBLIC ircade-core ircade-script Qt6::Gui)
+
+if(UNIX AND NOT APPLE AND TARGET Qt6::DBus)
+    target_link_libraries(ircade-app PUBLIC Qt6::DBus)
+    target_compile_definitions(ircade-app PRIVATE IRCADE_HAVE_DBUS)
+endif()

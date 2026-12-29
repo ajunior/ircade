@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+          "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>dev.ajunior.ircade</string>
+
+  <key>CFBundleName</key>
+  <string>IRCade</string>
+
+  <key>CFBundleDisplayName</key>
+  <string>IRCade</string>
+
+  <key>CFBundleExecutable</key>
+  <string>ircade</string>
+
+  <key>CFBundleVersion</key>
+  <string>${MACOSX_BUNDLE_BUNDLE_VERSION}</string>
+
+  <key>CFBundleShortVersionString</key>
+  <string>${MACOSX_BUNDLE_SHORT_VERSION_STRING}</string>
+
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+
+  <key>CFBundleIconFile</key>
+  <string>ircade.icns</string>
+
+  <key>NSHighResolutionCapable</key>
+  <true/>
+
+  <key>LSMinimumSystemVersion</key>
+  <string>13.0</string>
+</dict>
+</plist>
