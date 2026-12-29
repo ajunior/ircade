@@ -16,9 +16,13 @@ if [ ! -f "$APP/Contents/MacOS/ircade" ]; then
 fi
 mkdir -p "$DIST" "$STAGE_DIR"
 
-# ── Icon ──────────────────────────────────────────────────────────────────────
+# ── Icon & translations ───────────────────────────────────────────────────────
 bash packaging/macos/make-icns.sh assets/icons/ircade-macos.png \
     "$APP/Contents/Resources/ircade.icns"
+if ls build/translations/*.qm >/dev/null 2>&1; then
+    mkdir -p "$APP/Contents/Resources/translations"
+    cp build/translations/*.qm "$APP/Contents/Resources/translations/"
+fi
 
 # ── macdeployqt ───────────────────────────────────────────────────────────────
 QMLDIRS=(-qmldir=app)

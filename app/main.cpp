@@ -3,10 +3,52 @@
 #include "dccmanager.h"
 #include "dcctransfer.h"
 
+#include <QCoreApplication>
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QIcon>
+#include <QLocale>
 #include <QQmlApplicationEngine>
+#include <QStandardPaths>
+#include <QTranslator>
+
+namespace {
+
+QString bundledTranslationsDir()
+{
+    const QString appDir = QCoreApplication::applicationDirPath();
+#if defined(Q_OS_MACOS)
+    return appDir + QStringLiteral("/../Resources/translations");
+#else
+    return appDir + QStringLiteral("/../share/ircade/translations");
+#endif
+}
+
+void installTranslation(QCoreApplication &app)
+{
+    auto *translator = new QTranslator(&app);
+    QStringList dirs;
+#ifdef IRCADE_BUILD_TRANSLATIONS
+    dirs.append(QStringLiteral(IRCADE_BUILD_TRANSLATIONS));
+#endif
+    dirs.append(bundledTranslationsDir());
+#ifdef IRCADE_INSTALL_TRANSLATIONS
+    dirs.append(QStringLiteral(IRCADE_INSTALL_TRANSLATIONS));
+#endif
+    dirs.append(QStandardPaths::locateAll(QStandardPaths::GenericDataLocation,
+                                          QStringLiteral("ircade/translations"),
+                                          QStandardPaths::LocateDirectory));
+    for (const QString &dir : std::as_const(dirs)) {
+        if (translator->load(QLocale::system(), QStringLiteral("ircade"),
+                             QStringLiteral("_"), dir)) {
+            app.installTranslator(translator);
+            return;
+        }
+    }
+    delete translator;
+}
+
+} // namespace
 
 int main(int argc, char *argv[])
 {
@@ -14,7 +56,11 @@ int main(int argc, char *argv[])
     // Single-name convention: config lands in ~/.config/ircade, data in
     // ~/.local/share/ircade (an org name would nest a second directory level).
     app.setApplicationName(QStringLiteral("ircade"));
+#ifdef IRCADE_VERSION
+    app.setApplicationVersion(QStringLiteral(IRCADE_VERSION));
+#endif
     app.setWindowIcon(QIcon(QStringLiteral(":/ircade/ircade-128.png")));
+    installTranslation(app);
 
     // Mahina bundles its UI/mono/icon fonts as Qt resources.
     const char *fonts[] = {

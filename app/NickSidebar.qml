@@ -49,7 +49,7 @@ Rectangle {
                     spacing: 6
 
                     Text {
-                        text: "MEMBERS"
+                        text: qsTr("MEMBERS")
                         color: Theme.textSecondary
                         font {
                             family: Theme.fontFamily
@@ -130,7 +130,7 @@ Rectangle {
                         Text {
                             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                             visible: filterInput.text === ""
-                            text: "Filter nicks…"
+                            text: qsTr("Filter nicks…")
                             color: Theme.textDisabled
                             font { family: Theme.fontFamily; pixelSize: Theme.textXs }
                         }
@@ -254,14 +254,16 @@ Rectangle {
                         anchor: nickRow
 
                         readonly property var builtins: [
-                            { label: "Query",  icon: Icons.at },
-                            { label: "Whois",  icon: Icons.gear },
+                            { label: qsTr("Query"),   action: "query",   icon: Icons.at },
+                            { label: qsTr("Whois"),   action: "whois",   icon: Icons.gear },
                             null,
-                            { label: "Op" }, { label: "Deop" },
-                            { label: "Voice" }, { label: "Devoice" },
+                            { label: qsTr("Op"),      action: "op" },
+                            { label: qsTr("Deop"),    action: "deop" },
+                            { label: qsTr("Voice"),   action: "voice" },
+                            { label: qsTr("Devoice"), action: "devoice" },
                             null,
-                            { label: "Kick" },
-                            { label: "Ignore", danger: true },
+                            { label: qsTr("Kick"),    action: "kick" },
+                            { label: qsTr("Ignore"),  action: "ignore",  danger: true },
                         ]
                         property var scriptItems: []
 
@@ -285,15 +287,15 @@ Rectangle {
                                 root.controller.runScriptMenuCommand(item.command, n)
                                 return
                             }
-                            switch (item.label) {
-                            case "Query":   root.commandRequested("/query " + n); break
-                            case "Whois":   root.commandRequested("/whois " + n); break
-                            case "Op":      root.commandRequested("/mode " + c + " +o " + n); break
-                            case "Deop":    root.commandRequested("/mode " + c + " -o " + n); break
-                            case "Voice":   root.commandRequested("/mode " + c + " +v " + n); break
-                            case "Devoice": root.commandRequested("/mode " + c + " -v " + n); break
-                            case "Kick":    root.commandRequested("/kick " + n); break
-                            case "Ignore":  root.commandRequested("/ignore " + n); break
+                            switch (item.action) {
+                            case "query":   root.commandRequested("/query " + n); break
+                            case "whois":   root.commandRequested("/whois " + n); break
+                            case "op":      root.commandRequested("/mode " + c + " +o " + n); break
+                            case "deop":    root.commandRequested("/mode " + c + " -o " + n); break
+                            case "voice":   root.commandRequested("/mode " + c + " +v " + n); break
+                            case "devoice": root.commandRequested("/mode " + c + " -v " + n); break
+                            case "kick":    root.commandRequested("/kick " + n); break
+                            case "ignore":  root.commandRequested("/ignore " + n); break
                             }
                         }
                     }
@@ -340,7 +342,7 @@ Rectangle {
 
                         Text {
                             visible: nickRow.away || nickRow.isSelf
-                            text: nickRow.away ? "away" : "you"
+                            text: nickRow.away ? qsTr("away") : qsTr("you")
                             color: Theme.textDisabled
                             font { family: Theme.fontFamily; pixelSize: 10; weight: nickRow.isSelf ? Font.Medium : Font.Normal }
                         }

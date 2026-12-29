@@ -7,8 +7,8 @@ import Mahina
 // incoming traffic.
 Dialog {
     id: root
-    title: "Scripts"
-    subtitle: "mSL aliases and events"
+    title: qsTr("Scripts")
+    subtitle: qsTr("mSL aliases and events")
     preferredWidth: 720
 
     required property var controller
@@ -26,8 +26,7 @@ Dialog {
         Banner {
             Layout.fillWidth: true
             type: Banner.Type.Info
-            message: "Scripts run with full client access. Only load code you trust. "
-                + "Runaway loops and deep recursion are automatically stopped."
+            message: qsTr("Scripts run with full client access. Only load code you trust. Runaway loops and deep recursion are automatically stopped.")
         }
 
         CodeEditor {
@@ -51,17 +50,17 @@ Dialog {
     footer: RowLayout {
         spacing: Theme.sp2
         Text {
-            text: "Example:  alias hi { msg $chan hello $1 }"
+            text: qsTr("Example:  alias hi { msg $chan hello $1 }")
             color: Theme.textSecondary
             font { family: Theme.fontFamilyMono; pixelSize: Theme.textXs }
         }
         Item { Layout.fillWidth: true }
-        Button { text: "Close"; variant: Button.Variant.Ghost; onClicked: root.close() }
+        Button { text: qsTr("Close"); variant: Button.Variant.Ghost; onClicked: root.close() }
         Button {
-            text: "Save && reload"
+            text: qsTr("Save && reload")
             onClicked: {
                 const errs = root.controller.reloadScripts(editor.code)
-                notes.text = errs.length > 0 ? errs.join("\n") : "Loaded — no problems reported."
+                notes.text = errs.length > 0 ? errs.join("\n") : qsTr("Loaded — no problems reported.")
                 notes.color = errs.length > 0 ? Theme.warning : Theme.success
             }
         }

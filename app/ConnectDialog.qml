@@ -5,8 +5,8 @@ import Mahina
 // Server list manager (mIRC's Alt+E): saved networks plus an add/edit form.
 Dialog {
     id: root
-    title: "Networks"
-    subtitle: "Connect to a saved network or add a new one"
+    title: qsTr("Networks")
+    subtitle: qsTr("Connect to a saved network or add a new one")
     preferredWidth: 560
 
     required property var controller
@@ -47,13 +47,13 @@ Dialog {
                             }
                             Text {
                                 text: modelData.host + ":" + (modelData.port || 6697)
-                                      + (modelData.tls === false ? "  (plaintext!)" : "")
+                                      + (modelData.tls === false ? ("  (" + qsTr("plaintext!") + ")") : "")
                                 color: modelData.tls === false ? Theme.error : Theme.textSecondary
                                 font { family: Theme.fontFamilyMono; pixelSize: Theme.textXs }
                             }
                         }
                         Button {
-                            text: "Connect"
+                            text: qsTr("Connect")
                             size: Button.Size.Sm
                             onClicked: {
                                 root.controller.connectToSaved(modelData.name)
@@ -81,48 +81,48 @@ Dialog {
             columnSpacing: Theme.sp3
             rowSpacing: Theme.sp3
 
-            Input { id: fName; Layout.fillWidth: true; label: "Name"; placeholderText: "Libera.Chat" }
-            Input { id: fNick; Layout.fillWidth: true; label: "Nick"; placeholderText: "mynick" }
-            Input { id: fHost; Layout.fillWidth: true; label: "Host"; placeholderText: "irc.libera.chat" }
+            Input { id: fName; Layout.fillWidth: true; label: qsTr("Name"); placeholderText: "Libera.Chat" }
+            Input { id: fNick; Layout.fillWidth: true; label: qsTr("Nick"); placeholderText: "mynick" }
+            Input { id: fHost; Layout.fillWidth: true; label: qsTr("Host"); placeholderText: "irc.libera.chat" }
             Input {
                 id: fPort
                 Layout.fillWidth: true
-                label: "Port"
+                label: qsTr("Port")
                 placeholderText: "6697"
                 validator: IntValidator { bottom: 1; top: 65535 }
             }
-            Input { id: fSaslUser; Layout.fillWidth: true; label: "SASL user (optional)" }
-            Input { id: fSaslPass; Layout.fillWidth: true; label: "SASL password"; echoMode: TextInput.Password }
+            Input { id: fSaslUser; Layout.fillWidth: true; label: qsTr("SASL user (optional)") }
+            Input { id: fSaslPass; Layout.fillWidth: true; label: qsTr("SASL password"); echoMode: TextInput.Password }
             Input {
                 id: fAutojoin
                 Layout.columnSpan: 2
                 Layout.fillWidth: true
-                label: "Auto-join channels"
+                label: qsTr("Auto-join channels")
                 placeholderText: "#channel1, #channel2"
             }
             Input {
                 id: fProxyHost
                 Layout.fillWidth: true
-                label: "SOCKS5 proxy (optional)"
+                label: qsTr("SOCKS5 proxy (optional)")
                 placeholderText: "127.0.0.1"
             }
             Input {
                 id: fProxyPort
                 Layout.fillWidth: true
-                label: "Proxy port"
+                label: qsTr("Proxy port")
                 placeholderText: "9050"
                 validator: IntValidator { bottom: 1; top: 65535 }
             }
             Toggle {
                 id: fTls
                 Layout.columnSpan: 2
-                text: "Use TLS (recommended)"
+                text: qsTr("Use TLS (recommended)")
                 checked: true
             }
             Toggle {
                 id: fAutoConnect
                 Layout.columnSpan: 2
-                text: "Connect on startup"
+                text: qsTr("Connect on startup")
             }
         }
 
@@ -131,9 +131,8 @@ Dialog {
             visible: fSaslPass.text !== ""
             wrapMode: Text.WordWrap
             text: root.controller.credentialStorage() === "keychain"
-                ? "Your password will be stored in the system keyring, not in a file."
-                : "No system keyring found — your password will be stored in a config "
-                  + "file readable only by your user."
+                ? qsTr("Your password will be stored in the system keyring, not in a file.")
+                : qsTr("No system keyring found — your password will be stored in a config file readable only by your user.")
             color: Theme.textSecondary
             font { family: Theme.fontFamily; pixelSize: Theme.textXs }
         }
@@ -144,13 +143,13 @@ Dialog {
 
         Item { Layout.fillWidth: true }
         Button {
-            text: "Save"
+            text: qsTr("Save")
             variant: Button.Variant.Outlined
             enabled: fHost.text !== "" && fName.text !== ""
             onClicked: root.saveEntry(false)
         }
         Button {
-            text: "Save & connect"
+            text: qsTr("Save & connect")
             enabled: fHost.text !== "" && fName.text !== "" && fNick.text !== ""
             onClicked: root.saveEntry(true)
         }

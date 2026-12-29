@@ -136,7 +136,7 @@ Rectangle {
                     visible: !parent.editing
                     text: (root.buffer && root.buffer.topic)
                         ? root.buffer.topic
-                        : "Double-click to set a topic"
+                        : qsTr("Double-click to set a topic")
                     elide: Text.ElideRight
                     color: (root.buffer && root.buffer.topic) ? Theme.textSecondary : Theme.textDisabled
                     font { family: Theme.fontFamily; pixelSize: Theme.textXs }
@@ -202,7 +202,7 @@ Rectangle {
             }
             Tooltip {
                 target: urlsBtn
-                text: "URL grabber (Ctrl+U)"
+                text: qsTr("URL grabber (Ctrl+U)")
                 delay: 350
             }
 
@@ -230,7 +230,7 @@ Rectangle {
             }
             Tooltip {
                 target: nickToggleBtn
-                text: root.nickListVisible ? "Hide member list" : "Show member list"
+                text: root.nickListVisible ? qsTr("Hide member list") : qsTr("Show member list")
                 delay: 350
             }
         }

@@ -35,7 +35,7 @@ Rectangle {
     }
 
     function humanSize(bytes) {
-        if (!bytes || bytes <= 0) return "unknown size"
+        if (!bytes || bytes <= 0) return qsTr("unknown size")
         const units = ["B", "KB", "MB", "GB", "TB"]
         let v = bytes, i = 0
         while (v >= 1024 && i < units.length - 1) { v /= 1024; i++ }
@@ -83,8 +83,8 @@ Rectangle {
                 Text {
                     text: root.current
                         ? (root.isSend
-                           ? ("DCC SEND from " + root.current.nick + ":")
-                           : ("DCC CHAT from " + root.current.nick))
+                           ? qsTr("DCC SEND from %1:").arg(root.current.nick)
+                           : qsTr("DCC CHAT from %1").arg(root.current.nick))
                         : ""
                     color: Theme.textPrimary
                     font { family: Theme.fontFamily; pixelSize: Theme.textSm; weight: Font.DemiBold }
@@ -103,7 +103,7 @@ Rectangle {
 
                 Text {
                     visible: root.queue.length > 0
-                    text: "(+" + root.queue.length + " more)"
+                    text: qsTr("(+%1 more)").arg(root.queue.length)
                     color: Theme.textSecondary
                     font { family: Theme.fontFamilyMono; pixelSize: 10 }
                 }
@@ -113,8 +113,8 @@ Rectangle {
                 Layout.fillWidth: true
                 elide: Text.ElideMiddle
                 text: root.isSend && root.current
-                    ? ("Direct transfer exposes your IP address. Save to: " + root.current.proposedPath)
-                    : "Direct peer-to-peer chat exposes your IP address to the sender."
+                    ? qsTr("Direct transfer exposes your IP address. Save to: %1").arg(root.current.proposedPath)
+                    : qsTr("Direct peer-to-peer chat exposes your IP address to the sender.")
                 color: Theme.textSecondary
                 font { family: Theme.fontFamily; pixelSize: Theme.textXs }
             }
@@ -122,7 +122,7 @@ Rectangle {
 
         Button {
             visible: root.isSend
-            text: "Resume"
+            text: qsTr("Resume")
             variant: Button.Variant.Outlined
             size: Button.Size.Sm
             onClicked: {
@@ -132,7 +132,7 @@ Rectangle {
         }
 
         Button {
-            text: root.isSend ? "Accept" : "Accept chat"
+            text: root.isSend ? qsTr("Accept") : qsTr("Accept chat")
             size: Button.Size.Sm
             onClicked: {
                 if (root.isSend)
@@ -144,7 +144,7 @@ Rectangle {
         }
 
         Button {
-            text: "Decline"
+            text: qsTr("Decline")
             variant: Button.Variant.Ghost
             size: Button.Size.Sm
             onClicked: {

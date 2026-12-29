@@ -5,7 +5,7 @@ import Mahina
 // URL grabber (mIRC's URL list): links seen in conversations.
 Dialog {
     id: root
-    title: "URLs"
+    title: qsTr("URLs")
     preferredWidth: 620
 
     required property var controller
@@ -16,7 +16,7 @@ Dialog {
 
         Text {
             visible: root.controller.urls.length === 0
-            text: "No URLs seen yet."
+            text: qsTr("No URLs seen yet.")
             color: Theme.textSecondary
             font { family: Theme.fontFamily; pixelSize: Theme.textSm }
         }
@@ -54,14 +54,14 @@ Dialog {
                             font { family: Theme.fontFamilyMono; pixelSize: Theme.textXs }
                         }
                         Text {
-                            text: modelData.nick + " in " + modelData.buffer
+                            text: qsTr("%1 in %2").arg(modelData.nick).arg(modelData.buffer)
                             color: Theme.textSecondary
                             font { family: Theme.fontFamily; pixelSize: Theme.textXs }
                         }
                     }
                     CopyButton { text: modelData.url; size: "sm" }
                     Button {
-                        text: "Open"
+                        text: qsTr("Open")
                         size: Button.Size.Sm
                         onClicked: root.controller.openUrl(modelData.url)
                     }
@@ -72,6 +72,6 @@ Dialog {
 
     footer: RowLayout {
         Item { Layout.fillWidth: true }
-        Button { text: "Close"; variant: Button.Variant.Outlined; onClicked: root.close() }
+        Button { text: qsTr("Close"); variant: Button.Variant.Outlined; onClicked: root.close() }
     }
 }

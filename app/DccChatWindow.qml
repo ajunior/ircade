@@ -10,7 +10,7 @@ Window {
     height: 440
     minimumWidth: 380
     minimumHeight: 280
-    title: chat ? ("DCC chat — " + chat.peer) : "DCC chat"
+    title: chat ? qsTr("DCC chat — %1").arg(chat.peer) : qsTr("DCC chat")
     color: Theme.background
 
     // The DccChat object this window drives; set by the opener.
@@ -37,7 +37,7 @@ Window {
         }
         function onConnectedChanged() {
             root.appendLine({ kind: "notice", time: root.nowTime(), date: root.nowDate(),
-                              nick: "", text: root.chat.connected ? "Connected." : "Disconnected." })
+                              nick: "", text: root.chat.connected ? qsTr("Connected.") : qsTr("Disconnected.") })
         }
         function onErrorOccurred(desc) {
             root.appendLine({ kind: "error", time: root.nowTime(), date: root.nowDate(),
@@ -78,7 +78,7 @@ Window {
                 }
 
                 Text {
-                    text: root.chat ? root.chat.peer : "DCC chat"
+                    text: root.chat ? root.chat.peer : qsTr("DCC chat")
                     color: Theme.textPrimary
                     font { family: Theme.fontFamily; pixelSize: Theme.textBase; weight: Font.DemiBold }
                 }
@@ -149,8 +149,8 @@ Window {
                             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                             visible: field.text === ""
                             text: (root.chat && root.chat.connected)
-                                ? ("Message " + root.chat.peer + "…")
-                                : "Waiting for peer…"
+                                ? qsTr("Message %1…").arg(root.chat.peer)
+                                : qsTr("Waiting for peer…")
                             color: Theme.textDisabled
                             font { family: Theme.fontFamily; pixelSize: Theme.textSm }
                         }

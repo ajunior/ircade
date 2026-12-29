@@ -52,6 +52,12 @@ endif()
 # ── Install (FreeBSD / Freesbee / Linux / macOS) ─────────────────────────────
 include(GNUInstallDirs)
 
+target_compile_definitions(ircade PRIVATE
+    IRCADE_VERSION="${PROJECT_VERSION}"
+    IRCADE_BUILD_TRANSLATIONS="${CMAKE_BINARY_DIR}/translations"
+    IRCADE_INSTALL_TRANSLATIONS="${CMAKE_INSTALL_FULL_DATADIR}/ircade/translations"
+)
+
 install(TARGETS ircade
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     BUNDLE  DESTINATION .

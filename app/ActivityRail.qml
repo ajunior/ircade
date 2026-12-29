@@ -144,26 +144,26 @@ Rectangle {
 
         RailButton {
             iconName: Icons.hash
-            tip: "Channels (toggle sidebar)"
+            tip: qsTr("Channels (toggle sidebar)")
             active: root.sidebarVisible
             onClicked: root.toggleSidebar()
         }
 
         RailButton {
             iconName: Icons.hardDrives
-            tip: "Networks (Ctrl+E)"
+            tip: qsTr("Networks (Ctrl+E)")
             onClicked: root.openNetworks()
         }
 
         RailButton {
             iconName: Icons.listBullets
-            tip: "Channel list (Ctrl+L)"
+            tip: qsTr("Channel list (Ctrl+L)")
             onClicked: root.openChannelList()
         }
 
         RailButton {
             iconName: Icons.linkSimple
-            tip: "URL grabber (Ctrl+U)"
+            tip: qsTr("URL grabber (Ctrl+U)")
             badgeText: root.urlCount > 0 ? (root.urlCount > 99 ? "99+" : String(root.urlCount)) : ""
             badgeColor: Theme.info
             onClicked: root.openUrls()
@@ -171,7 +171,7 @@ Rectangle {
 
         RailButton {
             iconName: Icons.downloadSimple
-            tip: "File transfers (Ctrl+D)"
+            tip: qsTr("File transfers (Ctrl+D)")
             badgeText: root.transferCount > 0 ? String(root.transferCount) : ""
             badgeColor: Theme.primary
             onClicked: root.openTransfers()
@@ -179,7 +179,7 @@ Rectangle {
 
         RailButton {
             iconName: Icons.terminal
-            tip: "mSL Scripts (Ctrl+R)"
+            tip: qsTr("mSL Scripts (Ctrl+R)")
             showDot: root.hasScripts
             dotColor: Theme.success
             onClicked: root.openScripts()
@@ -189,14 +189,14 @@ Rectangle {
 
         RailButton {
             iconName: Theme.dark ? Icons.sun : Icons.moon
-            tip: Theme.dark ? "Switch to light theme" : "Switch to dark theme"
+            tip: Theme.dark ? qsTr("Switch to light theme") : qsTr("Switch to dark theme")
             onClicked: root.toggleTheme()
         }
 
         RailButton {
             Layout.bottomMargin: 6
             iconName: Icons.gear
-            tip: "Settings (Ctrl+,)"
+            tip: qsTr("Settings (Ctrl+,)")
             onClicked: root.openSettings()
         }
     }

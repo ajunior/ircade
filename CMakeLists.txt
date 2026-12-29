@@ -56,6 +56,7 @@ if(IRCADE_BUILD_APP)
     endif()
 
     add_subdirectory(app)
+    add_subdirectory(translations)
 endif()
 
 if(IRCADE_BUILD_TESTS)

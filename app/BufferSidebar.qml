@@ -76,7 +76,7 @@ Rectangle {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: "Jump to…"
+                        text: qsTr("Jump to…")
                         elide: Text.ElideRight
                         color: Theme.textDisabled
                         font { family: Theme.fontFamily; pixelSize: Theme.textSm }
@@ -120,13 +120,13 @@ Rectangle {
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    text: "No active networks"
+                    text: qsTr("No active networks")
                     color: Theme.textSecondary
                     font { family: Theme.fontFamily; pixelSize: Theme.textSm; weight: Font.DemiBold }
                 }
                 Button {
                     Layout.alignment: Qt.AlignHCenter
-                    text: "Connect…"
+                    text: qsTr("Connect…")
                     size: Button.Size.Sm
                     onClicked: root.addNetworkRequested()
                 }
@@ -362,18 +362,18 @@ Rectangle {
             readonly property bool isConnected: net !== null && net.connected
             readonly property bool isConnecting: net !== null && (net.connectionState === 1 || net.connectionState === 2)
             readonly property string subtitleText: {
-                if (!net) return "Click to connect"
+                if (!net) return qsTr("Click to connect")
                 let parts = []
                 if (net.tls)
                     parts.push(net.tlsProtocol !== "" ? net.tlsProtocol : "TLS")
                 else
-                    parts.push("Plaintext")
+                    parts.push(qsTr("Plaintext"))
                 if (net.saslAuthenticated)
                     parts.push("SASL")
                 if (isConnecting)
-                    parts.push("Connecting…")
+                    parts.push(qsTr("Connecting…"))
                 else if (!isConnected)
-                    parts.push("Offline")
+                    parts.push(qsTr("Offline"))
                 return parts.join(" · ")
             }
 
@@ -423,7 +423,7 @@ Rectangle {
 
                     Text {
                         Layout.fillWidth: true
-                        text: footerBox.net ? footerBox.net.nick : "Not connected"
+                        text: footerBox.net ? footerBox.net.nick : qsTr("Not connected")
                         elide: Text.ElideRight
                         color: Theme.textPrimary
                         font { family: Theme.fontFamily; pixelSize: Theme.textSm; weight: Font.DemiBold }
@@ -440,7 +440,7 @@ Rectangle {
 
             Tooltip {
                 target: footerBox
-                text: "Manage networks & connections (Ctrl+E)"
+                text: qsTr("Manage networks & connections (Ctrl+E)")
                 delay: 400
             }
         }

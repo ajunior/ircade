@@ -66,7 +66,7 @@ Window {
                        : b.type === 1 ? Icons.hash : Icons.at
             let label = b.name
             if (b.unread > 0)
-                label += "  (" + b.unread + (b.highlight ? " mention" : " unread") + ")"
+                label += "  (" + b.unread + (b.highlight ? (" " + qsTr("mention")) : (" " + qsTr("unread"))) + ")"
             items.push({
                 label: label,
                 icon: icon,
@@ -75,18 +75,18 @@ Window {
             })
         }
         items.push(
-            { label: "Networks", icon: Icons.hardDrives, shortcut: "Ctrl+E", group: "Actions", action: "networks" },
-            { label: "Channel list (/list)", icon: Icons.listBullets, shortcut: "Ctrl+L", group: "Actions", action: "list" },
-            { label: "URL grabber (" + app.urls.length + ")", icon: Icons.linkSimple, shortcut: "Ctrl+U", group: "Actions", action: "urls" },
-            { label: "File transfers (DCC)", icon: Icons.downloadSimple, shortcut: "Ctrl+D", group: "Actions", action: "transfers" },
-            { label: "mSL Scripts", icon: Icons.terminal, shortcut: "Ctrl+R", group: "Actions", action: "scripts" },
-            { label: "Settings", icon: Icons.gear, shortcut: "Ctrl+,", group: "Actions", action: "settings" },
-            { label: Theme.dark ? "Switch to light theme" : "Switch to dark theme",
-              icon: Theme.dark ? Icons.sun : Icons.moon, group: "View", action: "theme" },
-            { label: root.sidebarVisible ? "Hide sidebar" : "Show sidebar",
-              icon: Icons.sidebarSimple, group: "View", action: "sidebar" },
-            { label: root.nickListVisible ? "Hide member list" : "Show member list",
-              icon: Icons.users, group: "View", action: "nicklist" }
+            { label: qsTr("Networks"), icon: Icons.hardDrives, shortcut: "Ctrl+E", group: qsTr("Actions"), action: "networks" },
+            { label: qsTr("Channel list (/list)"), icon: Icons.listBullets, shortcut: "Ctrl+L", group: qsTr("Actions"), action: "list" },
+            { label: qsTr("URL grabber (%1)").arg(app.urls.length), icon: Icons.linkSimple, shortcut: "Ctrl+U", group: qsTr("Actions"), action: "urls" },
+            { label: qsTr("File transfers (DCC)"), icon: Icons.downloadSimple, shortcut: "Ctrl+D", group: qsTr("Actions"), action: "transfers" },
+            { label: qsTr("mSL Scripts"), icon: Icons.terminal, shortcut: "Ctrl+R", group: qsTr("Actions"), action: "scripts" },
+            { label: qsTr("Settings"), icon: Icons.gear, shortcut: "Ctrl+,", group: qsTr("Actions"), action: "settings" },
+            { label: Theme.dark ? qsTr("Switch to light theme") : qsTr("Switch to dark theme"),
+              icon: Theme.dark ? Icons.sun : Icons.moon, group: qsTr("View"), action: "theme" },
+            { label: root.sidebarVisible ? qsTr("Hide sidebar") : qsTr("Show sidebar"),
+              icon: Icons.sidebarSimple, group: qsTr("View"), action: "sidebar" },
+            { label: root.nickListVisible ? qsTr("Hide member list") : qsTr("Show member list"),
+              icon: Icons.users, group: qsTr("View"), action: "nicklist" }
         )
         palette.model = items
         palette.open()
@@ -311,7 +311,9 @@ Window {
         Text {
             id: copyToastText
             anchors.centerIn: parent
-            text: "Copied " + copyToast.chars + " character" + (copyToast.chars === 1 ? "" : "s")
+            text: copyToast.chars === 1
+                ? qsTr("Copied 1 character")
+                : qsTr("Copied %1 characters").arg(copyToast.chars)
             color: Theme.textSecondary
             font { family: Theme.fontFamily; pixelSize: Theme.textXs }
         }
@@ -321,7 +323,7 @@ Window {
     CommandPalette {
         id: palette
         anchors.fill: parent
-        placeholder: "Jump to channel, DM, or command…"
+        placeholder: qsTr("Jump to channel, DM, or command…")
         maxResults: 10
         onTriggered: (item) => root.runPaletteItem(item)
     }

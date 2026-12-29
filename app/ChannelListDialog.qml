@@ -5,7 +5,7 @@ import Mahina
 // /list results: filterable channel directory with click-to-join.
 Dialog {
     id: root
-    title: "Channel list"
+    title: qsTr("Channel list")
     preferredWidth: 640
 
     required property var controller
@@ -23,7 +23,7 @@ Dialog {
         if (!net) {
             loading = false
             statusError = true
-            statusMessage = "No active network selected."
+            statusMessage = qsTr("No active network selected.")
             return
         }
         const cached = net.channelList()
@@ -53,7 +53,7 @@ Dialog {
         if (!net) {
             loading = false
             statusError = true
-            statusMessage = "No active network selected."
+            statusMessage = qsTr("No active network selected.")
             return
         }
         loading = true
@@ -105,11 +105,11 @@ Dialog {
             SearchInput {
                 id: filterField
                 Layout.fillWidth: true
-                placeholder: "Filter channels…"
+                placeholder: qsTr("Filter channels…")
                 onTextChanged: root.applyFilter()
             }
             Button {
-                text: root.loading ? "Loading…" : "Refresh"
+                text: root.loading ? qsTr("Loading…") : qsTr("Refresh")
                 loading: root.loading
                 onClicked: root.refresh()
             }
@@ -121,11 +121,11 @@ Dialog {
                   ? root.statusMessage
                   : root.loading
                     ? (root.loadedCount > 0
-                       ? ("Loading channels… " + root.loadedCount + " received")
-                       : "Requesting channel list from server…")
-                    : (root.rows.length + " channels"
-                       + (root.rows.length < root.allRows.length
-                          ? " (of " + root.allRows.length + ")" : ""))
+                       ? qsTr("Loading channels… %1 received").arg(root.loadedCount)
+                       : qsTr("Requesting channel list from server…"))
+                    : (root.rows.length < root.allRows.length
+                       ? qsTr("%1 channels (of %2)").arg(root.rows.length).arg(root.allRows.length)
+                       : qsTr("%1 channels").arg(root.rows.length))
             color: root.statusError ? Theme.error : Theme.textSecondary
             font { family: Theme.fontFamily; pixelSize: Theme.textXs }
         }
@@ -171,7 +171,7 @@ Dialog {
                         }
                     }
                     Button {
-                        text: "Join"
+                        text: qsTr("Join")
                         size: Button.Size.Sm
                         onClicked: {
                             root.controller.submitInput("/join " + modelData.name)
@@ -185,6 +185,6 @@ Dialog {
 
     footer: RowLayout {
         Item { Layout.fillWidth: true }
-        Button { text: "Close"; variant: Button.Variant.Outlined; onClicked: root.close() }
+        Button { text: qsTr("Close"); variant: Button.Variant.Outlined; onClicked: root.close() }
     }
 }

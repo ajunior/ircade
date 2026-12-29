@@ -135,8 +135,8 @@ Rectangle {
                     anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                     visible: input.text === ""
                     text: root.targetName !== ""
-                        ? ("Message " + root.targetName + " or type /command…")
-                        : "Type a message or /command…"
+                        ? qsTr("Message %1 or type /command…").arg(root.targetName)
+                        : qsTr("Type a message or /command…")
                     color: Theme.textDisabled
                     font { family: Theme.fontFamily; pixelSize: Theme.textSm }
                 }
@@ -261,22 +261,22 @@ Rectangle {
 
                 FormatButton {
                     glyph: "B"; bold: true
-                    tip: "Bold (Ctrl+B)"
+                    tip: qsTr("Bold (Ctrl+B)")
                     onTriggered: input.insertCode(0x02)
                 }
                 FormatButton {
                     glyph: "I"; italic: true
-                    tip: "Italic (Ctrl+I)"
+                    tip: qsTr("Italic (Ctrl+I)")
                     onTriggered: input.insertCode(0x1D)
                 }
                 FormatButton {
                     glyph: "U"; underline: true
-                    tip: "Underline (Ctrl+U)"
+                    tip: qsTr("Underline (Ctrl+U)")
                     onTriggered: input.insertCode(0x1F)
                 }
                 FormatButton {
                     glyph: "K"; mono: true
-                    tip: "Color code (Ctrl+K)"
+                    tip: qsTr("Color code (Ctrl+K)")
                     onTriggered: input.insertCode(0x03)
                 }
             }
@@ -331,7 +331,7 @@ Rectangle {
             }
             Tooltip {
                 target: sendBtn
-                text: "Send message (Enter)"
+                text: qsTr("Send message (Enter)")
                 delay: 350
             }
         }

@@ -5,14 +5,17 @@ import Mahina
 // Transfer manager: live progress for every accepted DCC file transfer.
 Dialog {
     id: root
-    title: "File transfers"
+    title: qsTr("File transfers")
     preferredWidth: 620
 
     required property var controller
 
     // state enum: 0 Pending 1 Connecting 2 Active 3 Completed 4 Failed 5 Cancelled
     function stateLabel(s) {
-        return ["Pending", "Connecting", "Transferring", "Completed", "Failed", "Cancelled"][s] || ""
+        return [
+            qsTr("Pending"), qsTr("Connecting"), qsTr("Transferring"),
+            qsTr("Completed"), qsTr("Failed"), qsTr("Cancelled")
+        ][s] || ""
     }
     function stateColor(s) {
         if (s === 3) return Theme.success
@@ -34,7 +37,7 @@ Dialog {
 
         Text {
             visible: root.controller.dcc.count === 0
-            text: "No transfers yet. Files people send you appear here after you accept them."
+            text: qsTr("No transfers yet. Files people send you appear here after you accept them.")
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
             color: Theme.textSecondary
@@ -83,7 +86,7 @@ Dialog {
                             font { family: Theme.fontFamilyMono; pixelSize: Theme.textSm; weight: Font.DemiBold }
                         }
                         Text {
-                            text: (incoming ? "from " : "to ") + peer
+                            text: incoming ? qsTr("from %1").arg(peer) : qsTr("to %1").arg(peer)
                             color: Theme.textSecondary
                             font { family: Theme.fontFamily; pixelSize: Theme.textXs }
                         }
@@ -95,7 +98,7 @@ Dialog {
                         }
                         Button {
                             visible: xferState <= 2
-                            text: "Cancel"
+                            text: qsTr("Cancel")
                             size: Button.Size.Sm
                             variant: Button.Variant.Ghost
                             onClicked: root.controller.dcc.removeTransfer(index)
@@ -124,11 +127,11 @@ Dialog {
 
     footer: RowLayout {
         Button {
-            text: "Clear finished"
+            text: qsTr("Clear finished")
             variant: Button.Variant.Ghost
             onClicked: root.controller.dcc.clearFinished()
         }
         Item { Layout.fillWidth: true }
-        Button { text: "Close"; variant: Button.Variant.Outlined; onClicked: root.close() }
+        Button { text: qsTr("Close"); variant: Button.Variant.Outlined; onClicked: root.close() }
     }
 }
