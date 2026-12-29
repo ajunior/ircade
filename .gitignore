@@ -1,5 +1,7 @@
 build*/
+dist/
 .cache/
 compile_commands.json
 CMakeLists.txt.user
 *.autosave
+a.out

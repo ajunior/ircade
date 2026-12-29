@@ -15,10 +15,10 @@ Status legend: ✅ implemented + tested · 🟡 implemented, test gap or partial
 | 5 | Terminal escape / control codes stripped everywhere | ✅ | `sanitizeForDisplay` in `Buffer::appendLine`/`setTopic`; `stripFormatting` for logs/notifications | `tst_ignorelist::sanitizeForDisplay*`, `tst_network::displayTextIsSanitized` |
 | 6 | CR/LF stripped from outgoing (no command injection) | ✅ | `IrcMessage::serialized` (`sanitizeField`), `IrcConnection::sendRaw` | `tst_ircmessage::serializeStripsInjection` |
 | 7 | CTCP replies rate-limited, generic, disableable | ✅ | `Network::handleCtcpRequest` + `ctcp::ReplyLimiter`; DCC never auto-answered | `tst_ctcp::limiterBlocksFloods` |
-| 8 | DCC: no auto-accept, filenames sanitized, downloads confined | ✅ | `DccManager` (offer never auto-accepted; `dcc::sanitizeFileName`; sandbox dir; canonical-prefix check) | `tst_dcc`, `tst_dccmanager` (traversal corpus, oversized truncation) |
+| 8 | DCC: no auto-accept, filenames sanitized, downloads confined | ✅ | `DccManager` (offer never auto-accepted; `dcc::sanitizeFileName`; sandbox dir; canonical-prefix check) + inline `DccOfferBanner` | `tst_dcc`, `tst_dccmanager` (traversal corpus, oversized truncation) |
 | 9 | No auto URL fetching; scheme allowlist on open | ✅ | `AppController::openUrl` (http/https only); `IrcTextView` link handler in `Main.qml` | covered by review; grabber is passive |
 | 10 | Flood/DoS: send throttling, scrollback caps, reconnect backoff, safe regex | ✅ | `IrcConnection` token bucket + backoff; `Buffer::MaxLines`; linear `wildcardMatch` | `tst_connection::outgoingFloodIsThrottled`, `tst_ignorelist::pathologicalMaskDoesNotBlowUp` |
-| 11 | Scripts never auto-loaded; no eval of network input; safe subprocess | ✅ | `ScriptEngine` loads only from the config script file; no shell-out exists; instruction budget | `tst_msl::runawayLoopIsBudgeted`, `aliasRecursionIsBounded` |
+| 11 | Scripts never auto-loaded; no eval of network input; safe subprocess | ✅ | `ScriptEngine` loads only from the config script file; `AppController::openHelp` uses `QProcess::startDetached` argument array (no shell); instruction budget | `tst_msl::runawayLoopIsBudgeted`, `aliasRecursionIsBounded` |
 | 11a | Script file I/O sandboxed | ✅ | `ScriptEngine::sandboxPath` (basename-only, canonical-prefix check) | `tst_scriptengine::fileIoCannotEscapeSandbox` |
 | 11b | Script network access permission-gated | ✅ | `ScriptEngine::sockOpen` refuses unless `scriptSockets` setting on (default off); 1 MiB read cap | `tst_scriptengine::socketsRefusedByDefault`, `oversizedSocketDataClosesConnection` |
 | 12 | Privacy: generic GECOS/quit, proxy without DNS leak, opt-in logs | ✅ | `IrcConnection::Config` generic realname; SOCKS5 via `QNetworkProxy` (remote DNS); logging opt-in | `tst_scriptengine`/manual; logging default-off in `applySettings` |
@@ -47,7 +47,7 @@ Status legend: ✅ implemented + tested · 🟡 implemented, test gap or partial
    is the recommended follow-up. *security.md §8.*
 2. **identd** is not implemented at all (off by design), so nothing to disable — noted
    for completeness against §5.
-3. **Keychain is Linux-only right now** (Secret Service via `secret-tool`). The
-   `CredentialStore::Backend` seam is in place; macOS Keychain / Windows Credential
-   Manager backends remain to be added for those platforms. Where no backend is
-   available it falls back to the documented 0600 file.
+3. **Keychain is FreeBSD/Linux-only right now** (Secret Service via `secret-tool`). The
+   `CredentialStore::Backend` seam is in place; a macOS Keychain backend remains
+   to be added for macOS. Where no backend is available it falls back to the
+   documented 0600 file.

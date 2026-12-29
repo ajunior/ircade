@@ -5,14 +5,37 @@ on:
   pull_request:
 
 jobs:
-  build-test:
+  build-linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Checkout Mahina
         uses: actions/checkout@v4
         with:
-          repository: adjamilton-junior/mahina
+          repository: ajunior/mahina
+          path: mahina
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          tools: ''
+      - name: Configure
+        run: >
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          -DMAHINA_DIR=${{ github.workspace }}/mahina
+      - name: Build
+        run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout Mahina
+        uses: actions/checkout@v4
+        with:
+          repository: ajunior/mahina
           path: mahina
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
@@ -20,7 +43,7 @@ jobs:
           version: '6.8.*'
       - name: Configure
         run: >
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           -DMAHINA_DIR=${{ github.workspace }}/mahina
       - name: Build
         run: cmake --build build
