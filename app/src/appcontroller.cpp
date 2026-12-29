@@ -4,9 +4,13 @@
 #include "userlistmodel.h"
 
 #include <QClipboard>
+#include <QCoreApplication>
 #include <QDesktopServices>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
+#include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QUrl>
@@ -235,6 +239,22 @@ void AppController::openUrl(const QString &url) const
     // Scheme allowlist (security.md §7).
     if (url.startsWith(QLatin1String("http://")) || url.startsWith(QLatin1String("https://")))
         QDesktopServices::openUrl(QUrl(url));
+}
+
+void AppController::openHelp()
+{
+    QString program = QStandardPaths::findExecutable(QStringLiteral("freesbee-help"));
+    const QString sibling =
+        QCoreApplication::applicationDirPath() + QStringLiteral("/../help/freesbee-help");
+    if (program.isEmpty() && QFileInfo(sibling).isExecutable())
+        program = sibling;
+    if (!program.isEmpty()
+        && QProcess::startDetached(program, {QStringLiteral("ircade")}, QDir::homePath())) {
+        return;
+    }
+    // Outside Freesbee (e.g. macOS or standalone Linux), print the built-in
+    // command reference into the current buffer instead of failing silently.
+    submitInput(QStringLiteral("/help"));
 }
 
 void AppController::persistNetworkLists(Network *network)

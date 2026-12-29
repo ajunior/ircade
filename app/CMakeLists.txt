@@ -70,4 +70,7 @@ if(UNIX AND NOT APPLE)
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
     install(FILES "${CMAKE_SOURCE_DIR}/assets/icons/ircade-symbolic.svg"
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/symbolic/apps)
+    # Offline help for F1, read by Freesbee's Help app (freesbee-help).
+    install(DIRECTORY "${CMAKE_SOURCE_DIR}/docs/help/"
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/freesbee/help)
 endif()

@@ -90,6 +90,7 @@ public:
     QVariantList urls() const { return m_urls; }
     Q_INVOKABLE void copyToClipboard(const QString &text) const;
     Q_INVOKABLE void openUrl(const QString &url) const; // http/https only
+    Q_INVOKABLE void openHelp(); // F1: launches freesbee-help ircade, else /help
 
     Q_INVOKABLE void saveNetwork(const QVariantMap &entry);
     Q_INVOKABLE void removeSavedNetwork(const QString &name);

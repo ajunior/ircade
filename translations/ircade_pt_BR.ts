@@ -524,6 +524,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Help</source>
+        <translation>Ajuda</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Switch to light theme</source>
         <translation>Mudar para tema claro</translation>
     </message>

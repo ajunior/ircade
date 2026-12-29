@@ -81,6 +81,7 @@ Window {
             { label: qsTr("File transfers (DCC)"), icon: Icons.downloadSimple, shortcut: "Ctrl+D", group: qsTr("Actions"), action: "transfers" },
             { label: qsTr("mSL Scripts"), icon: Icons.terminal, shortcut: "Ctrl+R", group: qsTr("Actions"), action: "scripts" },
             { label: qsTr("Settings"), icon: Icons.gear, shortcut: "Ctrl+,", group: qsTr("Actions"), action: "settings" },
+            { label: qsTr("Help"), icon: Icons.bookOpen, shortcut: "F1", group: qsTr("Actions"), action: "help" },
             { label: Theme.dark ? qsTr("Switch to light theme") : qsTr("Switch to dark theme"),
               icon: Theme.dark ? Icons.sun : Icons.moon, group: qsTr("View"), action: "theme" },
             { label: root.sidebarVisible ? qsTr("Hide sidebar") : qsTr("Show sidebar"),
@@ -104,6 +105,7 @@ Window {
         case "transfers": transfersDialog.open(); break
         case "scripts":   scriptDialog.open(); break
         case "settings":  settingsDialog.open(); break
+        case "help":      app.openHelp(); break
         case "theme":     root.toggleTheme(); break
         case "sidebar":   root.sidebarVisible = !root.sidebarVisible; break
         case "nicklist":  root.nickListVisible = !root.nickListVisible; break
@@ -143,6 +145,7 @@ Window {
     Shortcut { sequence: "Ctrl+,";    onActivated: settingsDialog.open() }
     Shortcut { sequence: "Ctrl+D";    onActivated: transfersDialog.open() }
     Shortcut { sequence: "Ctrl+R";    onActivated: scriptDialog.open() }
+    Shortcut { sequence: "F1";        onActivated: app.openHelp() }
 
     Connections {
         target: app
