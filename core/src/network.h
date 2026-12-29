@@ -82,7 +82,7 @@ public:
     void setEventFilter(EventFilter filter) { m_eventFilter = std::move(filter); }
 
     // /list support: rows of {name, users, topic} once channelListReady fires.
-    void requestChannelList();
+    Q_INVOKABLE void requestChannelList();
     Q_INVOKABLE QVariantList channelList() const { return m_channelList; }
 
     // User actions. Outgoing text is split at safe UTF-8 boundaries so every
@@ -111,7 +111,9 @@ signals:
     void bufferAboutToBeRemoved(ircade::Buffer *buffer);
     void highlightReceived(ircade::Buffer *buffer, const QString &nick, const QString &text);
     void notifyChanged(const QString &nick, bool online);
+    void channelListProgress(int received);
     void channelListReady(int count);
+    void channelListFailed(const QString &reason);
     // Every handled protocol message, for the scripting layer to map to events.
     void messageObserved(const ircade::IrcMessage &msg);
     // A "DCC ..." CTCP arrived; the app layer decides whether to accept.
@@ -173,6 +175,7 @@ private:
     QStringList m_notifyList;
     QStringList m_highlightWords;
     QVariantList m_channelList;
+    bool m_channelListLoading = false;
 };
 
 } // namespace ircade

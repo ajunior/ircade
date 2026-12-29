@@ -46,6 +46,10 @@ Network::Network(const Config &config, QObject *parent) : QObject(parent), m_cfg
         if (s == IrcConnection::State::Disconnected) {
             m_tlsProtocol.clear();
             m_saslAuthenticated = false;
+            if (m_channelListLoading) {
+                m_channelListLoading = false;
+                emit channelListFailed(QStringLiteral("Disconnected from server."));
+            }
             for (Buffer *b : std::as_const(m_bufferOrder))
                 if (b->users())
                     b->users()->clear();
@@ -343,7 +347,12 @@ bool Network::removeNotify(const QString &nick)
 
 void Network::requestChannelList()
 {
+    if (!isConnected()) {
+        emit channelListFailed(QStringLiteral("Connect to a network before listing channels."));
+        return;
+    }
     m_channelList.clear();
+    m_channelListLoading = true;
     sendRaw(QStringLiteral("LIST"));
 }
 
@@ -654,18 +663,31 @@ void Network::handleNumeric(const IrcMessage &msg)
     }
 
     // LIST: accumulate silently, then announce once.
+    if (cmd == QLatin1String("263") && msg.param(1).compare(QLatin1String("LIST"), Qt::CaseInsensitive) == 0) {
+        m_channelListLoading = false;
+        const QString reason = msg.trailing().isEmpty()
+            ? QStringLiteral("Server rate-limited LIST — please wait and try again.")
+            : msg.trailing();
+        m_serverBuffer->appendLine(KindNotice, {}, reason);
+        emit channelListFailed(reason);
+        return;
+    }
     if (cmd == QLatin1String("321"))
         return; // list header
     if (cmd == QLatin1String("322")) {
-        if (m_channelList.size() < 50000) // bound memory on huge networks (§6)
+        if (m_channelList.size() < 50000) { // bound memory on huge networks (§6)
             m_channelList.append(QVariantMap{
                 {QStringLiteral("name"), msg.param(1)},
                 {QStringLiteral("users"), msg.param(2).toInt()},
                 {QStringLiteral("topic"), msg.param(3)},
             });
+            if (m_channelList.size() % 250 == 0)
+                emit channelListProgress(int(m_channelList.size()));
+        }
         return;
     }
     if (cmd == QLatin1String("323")) {
+        m_channelListLoading = false;
         m_serverBuffer->appendLine(KindNotice, {},
                                    QStringLiteral("Channel list: %1 channels")
                                        .arg(m_channelList.size()));

@@ -58,6 +58,58 @@ Window {
         view.scrollToBottom()
     }
 
+    function openQuickSwitcher() {
+        let items = []
+        const rawBuffers = app.paletteItems()
+        for (const b of rawBuffers) {
+            const icon = b.type === 0 ? Icons.hardDrives
+                       : b.type === 1 ? Icons.hash : Icons.at
+            let label = b.name
+            if (b.unread > 0)
+                label += "  (" + b.unread + (b.highlight ? " mention" : " unread") + ")"
+            items.push({
+                label: label,
+                icon: icon,
+                group: b.network,
+                idx: b.idx,
+            })
+        }
+        items.push(
+            { label: "Networks", icon: Icons.hardDrives, shortcut: "Ctrl+E", group: "Actions", action: "networks" },
+            { label: "Channel list (/list)", icon: Icons.listBullets, shortcut: "Ctrl+L", group: "Actions", action: "list" },
+            { label: "URL grabber (" + app.urls.length + ")", icon: Icons.linkSimple, shortcut: "Ctrl+U", group: "Actions", action: "urls" },
+            { label: "File transfers (DCC)", icon: Icons.downloadSimple, shortcut: "Ctrl+D", group: "Actions", action: "transfers" },
+            { label: "mSL Scripts", icon: Icons.terminal, shortcut: "Ctrl+R", group: "Actions", action: "scripts" },
+            { label: "Settings", icon: Icons.gear, shortcut: "Ctrl+,", group: "Actions", action: "settings" },
+            { label: Theme.dark ? "Switch to light theme" : "Switch to dark theme",
+              icon: Theme.dark ? Icons.sun : Icons.moon, group: "View", action: "theme" },
+            { label: root.sidebarVisible ? "Hide sidebar" : "Show sidebar",
+              icon: Icons.sidebarSimple, group: "View", action: "sidebar" },
+            { label: root.nickListVisible ? "Hide member list" : "Show member list",
+              icon: Icons.users, group: "View", action: "nicklist" }
+        )
+        palette.model = items
+        palette.open()
+    }
+
+    function runPaletteItem(item) {
+        if (item.idx !== undefined) {
+            app.selectBuffer(item.idx)
+            return
+        }
+        switch (item.action) {
+        case "networks":  connectDialog.open(); break
+        case "list":      channelListDialog.openAndLoad(); break
+        case "urls":      urlDialog.open(); break
+        case "transfers": transfersDialog.open(); break
+        case "scripts":   scriptDialog.open(); break
+        case "settings":  settingsDialog.open(); break
+        case "theme":     root.toggleTheme(); break
+        case "sidebar":   root.sidebarVisible = !root.sidebarVisible; break
+        case "nicklist":  root.nickListVisible = !root.nickListVisible; break
+        }
+    }
+
     function toggleTheme() {
         const nextDark = !Theme.dark
         Theme.dark = nextDark
@@ -81,12 +133,12 @@ Window {
     }
 
     // ── Shortcuts ────────────────────────────────────────────────────────────
-    Shortcut { sequence: "Ctrl+T"; onActivated: { palette.model = app.paletteItems(); palette.open() } }
+    Shortcut { sequence: "Ctrl+T"; onActivated: root.openQuickSwitcher() }
     Shortcut { sequence: "Alt+Down";  onActivated: app.selectBuffer(app.currentIndex + 1) }
     Shortcut { sequence: "Alt+Up";    onActivated: app.selectBuffer(app.currentIndex - 1) }
     Shortcut { sequence: "Ctrl+W";    onActivated: app.closeBuffer(app.currentIndex) }
     Shortcut { sequence: "Ctrl+E";    onActivated: connectDialog.open() }
-    Shortcut { sequence: "Ctrl+L";    onActivated: { channelListDialog.open(); channelListDialog.refresh() } }
+    Shortcut { sequence: "Ctrl+L";    onActivated: channelListDialog.openAndLoad() }
     Shortcut { sequence: "Ctrl+U";    onActivated: urlDialog.open() }
     Shortcut { sequence: "Ctrl+,";    onActivated: settingsDialog.open() }
     Shortcut { sequence: "Ctrl+D";    onActivated: transfersDialog.open() }
@@ -94,9 +146,9 @@ Window {
 
     Connections {
         target: app
-        function onChannelListRequested() { channelListDialog.open() }
+        function onChannelListRequested() { channelListDialog.openPending() }
         function onDccOfferReceived(id, peerNick, type, fileName, fileSize, proposedPath) {
-            dccOfferDialog.enqueue({ id: id, nick: peerNick, type: type,
+            dccOfferBanner.enqueue({ id: id, nick: peerNick, type: type,
                                      fileName: fileName, fileSize: fileSize,
                                      proposedPath: proposedPath })
         }
@@ -117,12 +169,12 @@ Window {
             Layout.fillHeight: true
             sidebarVisible: root.sidebarVisible
             urlCount: app.urls.length
-            transferCount: app.dcc.count
+            transferCount: app.dcc.count + dccOfferBanner.pendingCount
             hasScripts: root.hasScripts
 
             onToggleSidebar: root.sidebarVisible = !root.sidebarVisible
             onOpenNetworks: connectDialog.open()
-            onOpenChannelList: { channelListDialog.open(); channelListDialog.refresh() }
+            onOpenChannelList: channelListDialog.openAndLoad()
             onOpenUrls: urlDialog.open()
             onOpenTransfers: transfersDialog.open()
             onOpenScripts: scriptDialog.open()
@@ -143,7 +195,7 @@ Window {
 
             onBufferSelected: (idx) => app.selectBuffer(idx)
             onBufferClosed: (idx) => app.closeBuffer(idx)
-            onOpenQuickSwitcher: { palette.model = app.paletteItems(); palette.open() }
+            onOpenQuickSwitcher: root.openQuickSwitcher()
             onAddNetworkRequested: connectDialog.open()
         }
 
@@ -170,6 +222,13 @@ Window {
             }
 
             Divider { Layout.fillWidth: true }
+
+            // Inline flat DCC security offer bar (security.md §3)
+            DccOfferBanner {
+                id: dccOfferBanner
+                Layout.fillWidth: true
+                controller: app
+            }
 
             IrcTextView {
                 id: view
@@ -262,8 +321,9 @@ Window {
     CommandPalette {
         id: palette
         anchors.fill: parent
-        placeholder: "Switch buffer…"
-        onTriggered: (item) => app.selectBuffer(item.idx)
+        placeholder: "Jump to channel, DM, or command…"
+        maxResults: 10
+        onTriggered: (item) => root.runPaletteItem(item)
     }
 
     ConnectDialog {
@@ -280,10 +340,6 @@ Window {
     }
     UrlGrabberDialog {
         id: urlDialog
-        controller: app
-    }
-    DccOfferDialog {
-        id: dccOfferDialog
         controller: app
     }
     DccTransfersDialog {

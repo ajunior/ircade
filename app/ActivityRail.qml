@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Mahina
@@ -137,7 +138,7 @@ Rectangle {
             Layout.leftMargin: 10
             Layout.rightMargin: 10
             Layout.bottomMargin: 6
-            height: 1
+            Layout.preferredHeight: 1
             color: Theme.border
         }
 

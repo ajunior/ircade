@@ -85,6 +85,7 @@ Rectangle {
 
                 // Live TLS / Plaintext security pill (security.md §1)
                 Rectangle {
+                    id: tlsPill
                     visible: root.network !== null
                     readonly property bool isTls: root.network !== null && root.network.tls
                     readonly property string label: {
@@ -105,13 +106,13 @@ Rectangle {
                         spacing: 4
 
                         Icon {
-                            name: parent.parent.isTls ? Icons.lock : Icons.lockOpen
+                            name: tlsPill.isTls ? Icons.lock : Icons.lockOpen
                             size: 10
-                            color: parent.parent.isTls ? Theme.success : Theme.error
+                            color: tlsPill.isTls ? Theme.success : Theme.error
                         }
                         Text {
-                            text: parent.parent.label
-                            color: parent.parent.isTls ? Theme.success : Theme.error
+                            text: tlsPill.label
+                            color: tlsPill.isTls ? Theme.success : Theme.error
                             font { family: Theme.fontFamilyMono; pixelSize: 10; weight: Font.DemiBold }
                         }
                     }

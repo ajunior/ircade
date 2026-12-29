@@ -10,6 +10,7 @@ qt_add_qml_module(ircade
         ChannelHeader.qml
         ComposerBar.qml
         NickSidebar.qml
+        DccOfferBanner.qml
         ConnectDialog.qml
         SettingsDialog.qml
         ChannelListDialog.qml

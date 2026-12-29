@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Mahina
@@ -175,8 +176,8 @@ Rectangle {
 
                             // Live connection dot (green / amber / red)
                             Rectangle {
-                                width: 7
-                                height: 7
+                                Layout.preferredWidth: 7
+                                Layout.preferredHeight: 7
                                 radius: 3.5
                                 color: secItem.netInfo.connected ? Theme.success
                                      : secItem.netInfo.connecting ? Theme.warning
@@ -199,6 +200,7 @@ Rectangle {
 
                             // TLS verified / Plaintext security badge (security.md §1)
                             Rectangle {
+                                id: tlsBadge
                                 readonly property bool isTls: secItem.netInfo.tls !== false
                                 implicitWidth: secBadgeRow.implicitWidth + 10
                                 implicitHeight: 17
@@ -213,13 +215,13 @@ Rectangle {
                                     spacing: 3
 
                                     Icon {
-                                        name: parent.parent.isTls ? Icons.lock : Icons.lockOpen
+                                        name: tlsBadge.isTls ? Icons.lock : Icons.lockOpen
                                         size: 10
-                                        color: parent.parent.isTls ? Theme.success : Theme.error
+                                        color: tlsBadge.isTls ? Theme.success : Theme.error
                                     }
                                     Text {
-                                        text: parent.parent.isTls ? "TLS" : "PLAIN"
-                                        color: parent.parent.isTls ? Theme.success : Theme.error
+                                        text: tlsBadge.isTls ? "TLS" : "PLAIN"
+                                        color: tlsBadge.isTls ? Theme.success : Theme.error
                                         font { family: Theme.fontFamilyMono; pixelSize: 9; weight: Font.DemiBold }
                                     }
                                 }

@@ -615,6 +615,11 @@ QVariantList AppController::paletteItems() const
         out.append(QVariantMap{
             {QStringLiteral("label"),
              QStringLiteral("%1 — %2").arg(buffer->name(), network->name())},
+            {QStringLiteral("name"), buffer->name()},
+            {QStringLiteral("network"), network->name()},
+            {QStringLiteral("type"), buffer->bufferTypeInt()},
+            {QStringLiteral("unread"), buffer->unreadCount()},
+            {QStringLiteral("highlight"), buffer->hasHighlight()},
             {QStringLiteral("idx"), i},
         });
     }

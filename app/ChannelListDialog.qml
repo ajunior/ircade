@@ -13,11 +13,53 @@ Dialog {
     property var allRows: []
     property var rows: []
     property bool loading: false
+    property int loadedCount: 0
+    property string statusMessage: ""
+    property bool statusError: false
+
+    function openAndLoad() {
+        open()
+        const net = controller.currentNetwork
+        if (!net) {
+            loading = false
+            statusError = true
+            statusMessage = "No active network selected."
+            return
+        }
+        const cached = net.channelList()
+        if (cached && cached.length > 0 && !loading) {
+            statusError = false
+            statusMessage = ""
+            allRows = cached
+            applyFilter()
+            return
+        }
+        if (!loading)
+            refresh()
+    }
+
+    function openPending() {
+        loading = true
+        loadedCount = 0
+        statusError = false
+        statusMessage = ""
+        allRows = []
+        rows = []
+        open()
+    }
 
     function refresh() {
         const net = controller.currentNetwork
-        if (!net) return
+        if (!net) {
+            loading = false
+            statusError = true
+            statusMessage = "No active network selected."
+            return
+        }
         loading = true
+        loadedCount = 0
+        statusError = false
+        statusMessage = ""
         allRows = []
         rows = []
         net.requestChannelList()
@@ -34,10 +76,21 @@ Dialog {
 
     Connections {
         target: root.controller.currentNetwork
+        function onChannelListProgress(received) {
+            root.loadedCount = received
+        }
         function onChannelListReady(count) {
             root.loading = false
+            root.loadedCount = count
+            root.statusError = false
+            root.statusMessage = ""
             root.allRows = root.controller.currentNetwork.channelList()
             root.applyFilter()
+        }
+        function onChannelListFailed(reason) {
+            root.loading = false
+            root.statusError = true
+            root.statusMessage = reason
         }
     }
 
@@ -63,11 +116,17 @@ Dialog {
         }
 
         Text {
-            visible: root.rows.length > 0
-            text: root.rows.length + " channels"
-                  + (root.rows.length < root.allRows.length
-                     ? " (of " + root.allRows.length + ")" : "")
-            color: Theme.textSecondary
+            visible: root.loading || root.statusMessage !== "" || root.rows.length > 0
+            text: root.statusMessage !== ""
+                  ? root.statusMessage
+                  : root.loading
+                    ? (root.loadedCount > 0
+                       ? ("Loading channels… " + root.loadedCount + " received")
+                       : "Requesting channel list from server…")
+                    : (root.rows.length + " channels"
+                       + (root.rows.length < root.allRows.length
+                          ? " (of " + root.allRows.length + ")" : ""))
+            color: root.statusError ? Theme.error : Theme.textSecondary
             font { family: Theme.fontFamily; pixelSize: Theme.textXs }
         }
 
@@ -82,7 +141,7 @@ Dialog {
                 width: ListView.view.width
                 height: 44
                 radius: Theme.radiusSm
-                color: chanHover.hovered ? Theme.surface : "transparent"
+                color: chanHover.hovered ? Theme.hover : "transparent"
                 HoverHandler { id: chanHover }
 
                 RowLayout {
