@@ -2,19 +2,37 @@ import QtQuick
 import QtQuick.Layouts
 import Mahina
 
-// App settings (mIRC's Alt+O, minimal for now).
+// App settings (mIRC's Alt+O).
 Dialog {
     id: root
     title: "Settings"
-    preferredWidth: 480
+    preferredWidth: 500
 
     required property var controller
+
+    readonly property var timestampModes: [
+        { label: "Date & time (2026-12-29 00:34)",   value: "iso" },
+        { label: "Short date & time (29/12 00:34)",  value: "short" },
+        { label: "Time + day dividers (00:34)",      value: "day_dividers" },
+        { label: "Time only (00:34)",                value: "time" },
+        { label: "Hidden",                           value: "none" },
+    ]
+
+    function timestampModeIndex(mode) {
+        const key = mode || "iso"
+        for (let i = 0; i < timestampModes.length; i++)
+            if (timestampModes[i].value === key) return i
+        return 0
+    }
 
     function reload() {
         const s = controller.settings
         fLogging.checked = s.logging === true
         fNotifications.checked = s.notifications !== false
         fCopyOnSelect.checked = s.copyOnSelect !== false
+        fTimestamps.currentIndex = timestampModeIndex(s.timestampMode)
+        fAlignedColumns.checked = s.alignedColumns === true
+        fProportionalBody.checked = s.proportionalBody === true
         fSockets.checked = s.scriptSockets === true
         fHighlights.text = (s.highlightWords || []).join(", ")
     }
@@ -23,6 +41,33 @@ Dialog {
     ColumnLayout {
         width: parent.width
         spacing: Theme.sp4
+
+        ComboBox {
+            id: fTimestamps
+            Layout.fillWidth: true
+            label: "Timestamps"
+            searchable: false
+            model: root.timestampModes
+            onSelectionChanged: (index, item) => {
+                if (item && item.value)
+                    root.controller.setSetting("timestampMode", item.value)
+            }
+        }
+
+        Toggle {
+            id: fAlignedColumns
+            text: "Aligned nick column in channels"
+            onToggled: root.controller.setSetting("alignedColumns", checked)
+        }
+
+        Toggle {
+            id: fProportionalBody
+            text: "Proportional font for message text"
+            enabled: fAlignedColumns.checked
+            onToggled: root.controller.setSetting("proportionalBody", checked)
+        }
+
+        Divider { Layout.fillWidth: true }
 
         Toggle {
             id: fLogging

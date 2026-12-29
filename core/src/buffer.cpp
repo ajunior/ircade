@@ -70,8 +70,9 @@ void Buffer::appendLine(const QString &kind, const QString &nick, const QString 
     line.nick = sanitizeForDisplay(nick);
     line.text = sanitizeForDisplay(text);
     line.prefix = prefix;
-    line.time = (when.isValid() ? when.toLocalTime() : QDateTime::currentDateTime())
-                    .toString(QStringLiteral("hh:mm"));
+    const QDateTime localWhen = when.isValid() ? when.toLocalTime() : QDateTime::currentDateTime();
+    line.time = localWhen.toString(QStringLiteral("hh:mm"));
+    line.date = localWhen.toString(QStringLiteral("yyyy-MM-dd"));
 
     if (m_lines.size() >= MaxLines) {
         const int drop = MaxLines / 10;
@@ -108,8 +109,8 @@ QVariantMap Buffer::toMap(const Line &line)
 {
     return {
         {QStringLiteral("kind"), line.kind},     {QStringLiteral("time"), line.time},
-        {QStringLiteral("nick"), line.nick},     {QStringLiteral("text"), line.text},
-        {QStringLiteral("prefix"), line.prefix},
+        {QStringLiteral("date"), line.date},     {QStringLiteral("nick"), line.nick},
+        {QStringLiteral("text"), line.text},     {QStringLiteral("prefix"), line.prefix},
     };
 }
 
@@ -140,6 +141,7 @@ QVariant Buffer::data(const QModelIndex &index, int role) const
     switch (role) {
     case KindRole: return l.kind;
     case TimeRole: return l.time;
+    case DateRole: return l.date;
     case NickRole: return l.nick;
     case TextRole: return l.text;
     case PrefixRole: return l.prefix;
@@ -150,8 +152,8 @@ QVariant Buffer::data(const QModelIndex &index, int role) const
 QHash<int, QByteArray> Buffer::roleNames() const
 {
     return {
-        {KindRole, "kind"}, {TimeRole, "time"},     {NickRole, "nick"},
-        {TextRole, "text"}, {PrefixRole, "prefix"},
+        {KindRole, "kind"}, {TimeRole, "time"},     {DateRole, "date"},
+        {NickRole, "nick"}, {TextRole, "text"},     {PrefixRole, "prefix"},
     };
 }
 

@@ -26,13 +26,34 @@ Window {
     property bool sidebarVisible: true
     property bool nickListVisible: true
     property bool hasScripts: false
+    property var lastSeenCount: ({})
+    property string lastBufferKey: ""
+
+    function bufferKey(b, n) {
+        return (n ? n.name : "") + "/" + (b ? b.name : "")
+    }
 
     function refreshScriptIndicator() {
         hasScripts = app.scriptSource().trim().length > 0
     }
 
     function reloadView() {
-        view.lines = buf ? buf.lineArray() : []
+        // Remember where we stopped reading in the buffer we are leaving.
+        if (lastBufferKey !== "") {
+            let map = Object.assign({}, lastSeenCount)
+            map[lastBufferKey] = view.lines.length
+            lastSeenCount = map
+        }
+
+        const nextLines = buf ? buf.lineArray() : []
+        const key = bufferKey(buf, net)
+        const prevCount = lastSeenCount[key]
+        view.markerIndex = (prevCount !== undefined && prevCount > 0 && prevCount < nextLines.length)
+            ? prevCount
+            : -1
+        lastBufferKey = key
+
+        view.lines = nextLines
         view.selfNick = net ? net.nick : ""
         view.scrollToBottom()
     }
@@ -154,6 +175,17 @@ Window {
                 id: view
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                readonly property bool isServerBuffer: root.buf !== null && root.buf.bufferType === 0
+                readonly property string tsMode: app.settings.timestampMode || "iso"
+                showBorder: false
+                timestampFormat: tsMode === "day_dividers" ? "time" : tsMode
+                showDateDividers: tsMode === "day_dividers"
+                alignedColumns: !isServerBuffer && app.settings.alignedColumns === true
+                showColumnDivider: !isServerBuffer && app.settings.alignedColumns === true
+                proportionalBody: !isServerBuffer && app.settings.proportionalBody === true
+                clickableNicks: true
+                styledSystemLines: true
+                highlightAccentBar: true
                 backgroundColor: Theme.dark ? "#191F2B" : Theme.surface
                 highlightWords: app.settings.highlightWords || []
                 copyOnSelect: app.settings.copyOnSelect !== false // default on

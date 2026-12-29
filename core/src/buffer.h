@@ -29,6 +29,7 @@ public:
     enum Roles {
         KindRole = Qt::UserRole + 1,
         TimeRole,
+        DateRole,
         NickRole,
         TextRole,
         PrefixRole,
@@ -38,6 +39,7 @@ public:
     {
         QString kind; // IrcTextView kinds: message/action/notice/join/part/quit/...
         QString time;
+        QString date; // ISO yyyy-MM-dd (local time)
         QString nick;
         QString text;
         QString prefix;
