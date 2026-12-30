@@ -17,6 +17,7 @@ fi
 mkdir -p "$DIST" "$STAGE_DIR"
 
 # ── Icon & translations ───────────────────────────────────────────────────────
+mkdir -p "$APP/Contents/Resources"
 bash packaging/macos/make-icns.sh assets/icons/ircade-macos.png \
     "$APP/Contents/Resources/ircade.icns"
 if ls build/translations/*.qm >/dev/null 2>&1; then
