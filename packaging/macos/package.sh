@@ -26,10 +26,22 @@ fi
 
 # ── macdeployqt ───────────────────────────────────────────────────────────────
 QMLDIRS=(-qmldir=app)
-for dir in ../mahina/qml build/_deps/mahina-src/qml; do
+for dir in mahina/qml ../mahina/qml build/_deps/mahina-src/qml; do
     if [ -d "$dir" ]; then QMLDIRS+=("-qmldir=$dir"); fi
 done
 macdeployqt "$APP" "${QMLDIRS[@]}" -no-strip
+
+# ── Smoke test the packaged bundle offscreen ──────────────────────────────────
+SMOKE_LOG="$(mktemp)"
+if ! QT_QPA_PLATFORM=offscreen IRCADE_SMOKE_EXIT=1 \
+        "$APP/Contents/MacOS/ircade" > "$SMOKE_LOG" 2>&1; then
+    echo "error: the bundle did not start:" >&2
+    cat "$SMOKE_LOG" >&2
+    rm -f "$SMOKE_LOG"
+    exit 1
+fi
+rm -f "$SMOKE_LOG"
+echo "  IRCade.app starts from the bundle"
 
 # ── Code-sign ─────────────────────────────────────────────────────────────────
 if [ -n "${DEVELOPER_ID:-}" ]; then

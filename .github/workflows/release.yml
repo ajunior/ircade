@@ -1,0 +1,231 @@
+name: Release
+
+# Builds IRCade for Linux (AppImage) and macOS (universal DMG, signed and
+# notarized when the signing secrets are set) on every version tag (v0.1.0, …),
+# and attaches them with SHA256SUMS.txt and build provenance attestation to a
+# draft GitHub Release. Can also be triggered manually via workflow_dispatch.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: '6.11.2'
+
+jobs:
+
+# ── Linux: AppImage ───────────────────────────────────────────────────────────
+# ubuntu-22.04 rather than ubuntu-latest so the AppImage inherits an older glibc
+# and runs on a wider range of Linux distributions.
+  build-linux:
+    name: Linux AppImage
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Checkout Mahina
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ajunior/mahina
+          path: mahina
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            libgl1-mesa-dev libegl1 libfontconfig1 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0
+
+      - name: Install Qt ${{ env.QT_VERSION }}
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+
+      - name: Build and test
+        env:
+          CMAKE_PREFIX_PATH: ${{ env.QT_ROOT_DIR }}
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+                -DMAHINA_DIR=${{ github.workspace }}/mahina
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+      - name: Package AppImage
+        run: bash packaging/linux/build-appimage.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ircade-linux-appimage
+          path: dist/ircade-*.AppImage
+          if-no-files-found: error
+
+# ── macOS: universal DMG ──────────────────────────────────────────────────────
+  build-macos:
+    name: macOS DMG
+    runs-on: macos-15
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Checkout Mahina
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ajunior/mahina
+          path: mahina
+
+      - name: Install Qt ${{ env.QT_VERSION }}
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+
+      - name: Install Ninja
+        run: brew install ninja
+
+      - name: Build and test (universal arm64 + x86_64)
+        env:
+          CMAKE_PREFIX_PATH: ${{ env.QT_ROOT_DIR }}
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+                -DMAHINA_DIR=${{ github.workspace }}/mahina
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+      - name: Import signing certificate
+        env:
+          CERT_P12:      ${{ secrets.MACOS_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          if [ -z "$CERT_P12" ]; then
+            echo "No MACOS_CERT_P12 secret: the DMG will be signed ad-hoc."
+            exit 0
+          fi
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          printf '%s' "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" \
+              -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/cert.p12"
+          curl -fsSL -o "$RUNNER_TEMP/DeveloperIDG2CA.cer" \
+              https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
+          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$KEYCHAIN" || true
+          rm -f "$RUNNER_TEMP/DeveloperIDG2CA.cer"
+          security set-key-partition-list -S apple-tool:,apple: \
+              -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychain -d user -s "$KEYCHAIN" login.keychain-db
+
+      - name: Package DMG
+        env:
+          DEVELOPER_ID:   ${{ secrets.MACOS_DEVELOPER_ID }}
+          NOTARY_KEY_B64: ${{ secrets.MACOS_NOTARY_KEY }}
+          NOTARY_KEY_ID:  ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          NOTARY_ISSUER:  ${{ secrets.MACOS_NOTARY_ISSUER }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/notary.p8"' EXIT
+          if [ -n "$NOTARY_KEY_B64" ]; then
+            printf '%s' "$NOTARY_KEY_B64" | base64 --decode > "$RUNNER_TEMP/notary.p8"
+            export NOTARY_KEY="$RUNNER_TEMP/notary.p8"
+          fi
+          bash packaging/macos/package.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ircade-macos-dmg
+          path: dist/ircade-*.dmg
+          if-no-files-found: error
+
+# ── Release: attach artifacts, checksums, and provenance to the tag ──────────
+  release:
+    name: Create draft release
+    needs: [build-linux, build-macos]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: artifacts
+        run: |
+          sha256sum ircade-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Attest build provenance
+        id: provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: artifacts/ircade-*
+
+      - name: Provenance file
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: cp "$BUNDLE" "artifacts/ircade-${GITHUB_REF_NAME#v}.intoto.jsonl"
+
+      - name: Release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for want in "$version" "${version%%-*}"; do
+            awk -v hdr="## $want" '
+              index($0, hdr) == 1 && (length($0) == length(hdr) || substr($0, length(hdr) + 1, 1) == " ") { inside = 1; next }
+              /^## / { if (inside) exit }
+              inside { print }
+            ' CHANGELOG.md > notes.md
+            [ -s notes.md ] && break
+          done
+          if [ ! -s notes.md ]; then
+            printf 'See [CHANGELOG.md](https://github.com/%s/blob/main/CHANGELOG.md).\n' \
+              "$GITHUB_REPOSITORY" > notes.md
+          fi
+          cat >> notes.md <<'EOF'
+
+          ### Verify your download
+
+          ```sh
+          sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux
+          shasum -a 256 -c SHA256SUMS.txt --ignore-missing    # macOS
+          ```
+
+          To verify build provenance with the [GitHub CLI](https://cli.github.com/):
+
+          ```sh
+          gh attestation verify ircade-<version>-<platform>.<ext> --repo ajunior/ircade
+          ```
+
+          Offline, with the `.intoto.jsonl` bundle attached to this release:
+          `gh attestation verify <file> --bundle ircade-<version>.intoto.jsonl --repo ajunior/ircade`.
+          EOF
+          cat notes.md
+
+      - name: Create draft release
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          files: artifacts/*
+          draft: true
+          body_path: notes.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
