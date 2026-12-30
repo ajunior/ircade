@@ -1,7 +1,7 @@
 name: Release
 
 # Builds IRCade for Linux (AppImage) and macOS (universal DMG, signed and
-# notarized when the signing secrets are set) on every version tag (v0.1.0, …),
+# notarized when the signing secrets are set) on every version tag (v0.45.0, …),
 # and attaches them with SHA256SUMS.txt and build provenance attestation to a
 # draft GitHub Release. Can also be triggered manually via workflow_dispatch.
 on:

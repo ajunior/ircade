@@ -2,9 +2,12 @@
 
 All notable changes to IRCade are documented here.
 
-## Unreleased
+## 0.45.0
 
-- **UI:** Modern flat desktop interface built on Mahina with a 54px activity rail, collapsible network/buffer treebar with live TLS/SASL status and self-identity footer, channel mode/TLS header pills, grouped filterable member list, flat composer with mIRC format toggles and UTF-8 byte counter, enriched `Ctrl+T` quick switcher, inline DCC offer security banner, and configurable date/time timestamp formats.
-- **Icons & packaging:** Cross-platform flat IRCade icons (SVG, symbolic, macOS PNG), FreeBSD/Linux `ircade.desktop` and `cmake --install` rules, macOS `.app` bundle and DMG packaging scripts, optional `Qt6::DBus` for macOS builds, and flexible Mahina discovery (`find_package`, local sibling, or `FetchContent`).
-- **i18n & help:** Complete `qsTr` internationalization with Brazilian Portuguese (`pt_BR`) translation catalog and offline bilingual help pages (`en`, `pt_BR`) opened via `F1` (`freesbee-help`).
-- **Fixes:** Exposed `Network::requestChannelList()` to QML with live progress, caching, and rate-limit (`263`) handling.
+Initial public release of **IRCade** for FreeBSD (Freesbee), Linux, and macOS.
+
+### Highlights
+- **Protocol & security engine (`ircade-core`):** TLS on port `6697` by default with full certificate verification and optional SHA-256 certificate pinning (TOFU), IRCv3 capability negotiation, SASL authentication (refused on plaintext), SOCKS5 proxy support with remote DNS, ISUPPORT/casemapping, CTCP rate limiting, DCC SEND/CHAT with filename sanitization and download-directory confinement, ignore & `MONITOR` notify lists, and continuous libFuzzer parser coverage.
+- **mSL scripting (`ircade-script`):** mIRC-compatible `alias` commands, `on <EVENT>` handlers, nicklist popup menus, sandboxed file I/O, instruction/recursion budgets, and opt-in script sockets (`/sockopen`).
+- **Modern flat desktop UI (`Mahina`):** Dark and Light themes, 54px activity rail, collapsible network/buffer treebar with live `TLS`/`PLAIN` badges and identity footer, channel mode/TLS header pills, grouped filterable member list, flat composer with mIRC format toggles and UTF-8 byte counter, enriched `Ctrl+T` quick switcher, inline DCC offer security banner, `/list` channel directory with live progress, passive URL grabber, and configurable date/time timestamp formats.
+- **Cross-platform, i18n & help:** FreeBSD/Linux `.desktop` + `cmake --install` rules, Linux AppImage, universal macOS DMG, Brazilian Portuguese (`pt_BR`) translation, and offline bilingual help (`F1` in Freesbee Help).
