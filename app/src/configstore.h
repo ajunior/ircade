@@ -43,7 +43,10 @@ public:
 private:
     void load();
     void save() const;
-    static QString secretKey(const QString &networkName) { return u"sasl:" + networkName; }
+    static QString secretKey(const QString &networkName)
+    {
+        return QStringLiteral("sasl:") + networkName;
+    }
 
     QString m_path;
     CredentialStore *m_creds = nullptr;

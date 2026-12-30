@@ -2,26 +2,47 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: '6.11.2'
 
 jobs:
   build-linux:
+    name: Linux
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Checkout Mahina
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ajunior/mahina
           path: mahina
       - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          version: '6.8.*'
-          tools: ''
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libgl1 libegl1 libxkbcommon0 libfontconfig1
       - name: Configure
+        env:
+          CMAKE_PREFIX_PATH: ${{ env.QT_ROOT_DIR }}
         run: >
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           -DMAHINA_DIR=${{ github.workspace }}/mahina
       - name: Build
         run: cmake --build build
@@ -29,19 +50,26 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 
   build-macos:
-    runs-on: macos-14
+    name: macOS
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Checkout Mahina
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ajunior/mahina
           path: mahina
       - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          version: '6.8.*'
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Install Ninja
+        run: brew install ninja
       - name: Configure
+        env:
+          CMAKE_PREFIX_PATH: ${{ env.QT_ROOT_DIR }}
         run: >
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           -DMAHINA_DIR=${{ github.workspace }}/mahina
@@ -51,14 +79,23 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 
   sanitizers:
+    name: ASan / UBSan
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          version: '6.8.*'
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build
       - name: Configure (clang + ASan/UBSan)
+        env:
+          CMAKE_PREFIX_PATH: ${{ env.QT_ROOT_DIR }}
         run: >
           cmake -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug
           -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
@@ -69,14 +106,23 @@ jobs:
         run: ctest --test-dir build-asan --output-on-failure
 
   fuzz-smoke:
+    name: Fuzz smoke (5m)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          version: '6.8.*'
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build
       - name: Configure
+        env:
+          CMAKE_PREFIX_PATH: ${{ env.QT_ROOT_DIR }}
         run: >
           cmake -B build-fuzz -G Ninja -DCMAKE_BUILD_TYPE=Debug
           -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
@@ -87,22 +133,22 @@ jobs:
       - name: Fuzz 5 minutes
         run: ./build-fuzz/fuzz/fuzz_message -max_len=9000 -max_total_time=300
 
-  # Dependency vulnerability scan (security.md §8). Scans lockfiles/SBOMs and the
-  # pinned Mahina git dependency against the OSV database. C++/CMake coverage is
+  # Dependency vulnerability scan (security.md §8). C++/CMake coverage is
   # partial (no universal lockfile), so this complements — not replaces — keeping
   # Qt and the TLS backend patched; see docs/security-audit.md.
   dependency-scan:
+    name: Dependency scan (OSV)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: OSV scan
-        uses: google/osv-scanner-action/osv-scanner-action@v1
+        uses: google/osv-scanner-action/osv-scanner-action@b7e784d42d6abb3382061ad6219ec31318d506ec # v2.8.1
         with:
           scan-args: |-
             --recursive
-            --skip-git
             ./
         continue-on-error: true
